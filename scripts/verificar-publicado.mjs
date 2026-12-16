@@ -29,7 +29,7 @@ await prueba('registro de cuentas nuevas apagado', async () => (await (await fet
 console.log('Base, como Jesus');
 await prueba('entra con su nombre', async () => { const { data: email, error } = await anon.rpc('correo_para_entrar', { p_usuario: 'jesus', p_clave: clave }); if (!email) return error?.message ?? 'contraseña rechazada'; const r = await j.auth.signInWithPassword({ email, password: clave }); return r.error?.message ?? true; });
 const { data: perfiles } = await j.from('perfiles').select('*'), v = perfiles?.find((p) => p.usuario === 'valia');
-await prueba('cuentas y permisos', () => (perfiles?.length === 2 && v?.rol === 'jugadora' && v.activo && Object.values(v.permisos).every(Boolean) && perfiles.find((p) => p.usuario === 'jesus')?.rol === 'admin') || JSON.stringify(perfiles));
+await prueba('cuentas y permisos', () => (v?.rol === 'jugadora' && v.activo && Object.values(v.permisos).every(Boolean) && perfiles.filter((p) => p.rol === 'admin').map((p) => p.usuario).join() === 'jesus') || JSON.stringify(perfiles));
 const { data: cal } = await j.rpc('calendario', { p_usuario: v?.id });
 const lima = new Date(Date.now() - 5 * 3600_000), hoy = lima.getUTCMonth() === 11 ? lima.getUTCDate() : lima.getUTCMonth() < 11 ? 0 : 31;
 await prueba(`Valia ve abiertos exactamente los días 1 al ${Math.min(hoy, 25)}`, () => { const a = cal.dias.filter((d) => d.abierto && d.dia <= 25).map((d) => d.dia); return a.join() === Array.from({ length: Math.min(hoy, 25) }, (_, i) => i + 1).join() || a.join(); });

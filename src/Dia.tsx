@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, mensaje, urlsFotos, type Ajustes, type Oferta, type Partida, type Recompensa } from './api';
-import { Fiesta, fechaLarga, useAviso } from './comun';
+import { Fiesta, fechaLarga, folio, useAviso } from './comun';
 import { Icono } from './iconos';
 import { configDe, juego } from './juegos';
-
-const folio = (o: Oferta, a: Ajustes) => `N° ${a.anio}-${String(o.folio).padStart(3, '0')}`;
 
 function Vale({ c, pie, clase = '' }: { c: Oferta['opciones'][number]; pie?: string; clase?: string }) {
   return (

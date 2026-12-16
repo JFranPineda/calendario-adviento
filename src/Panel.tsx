@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, mensaje, mini, ok, sb, subirFoto, tabla, urlsFotos, type Ajustes, type Cupon, type DiaAdmin, type Oferta, type Perfil, type Permiso, type Pregunta } from './api';
-import { useAviso } from './comun';
+import { laJugadora, useAviso } from './comun';
 import { JUEGOS, juego } from './juegos';
 import type { Campo } from './juegos/base';
 
@@ -210,7 +210,7 @@ function Progreso({ cambio }: { cambio: () => void }) {
   const [quien, setQuien] = useState<string | null>(null);
   const { guardar, ocupado } = useGuardar();
   if (!perfiles || !prog || !ofertas) return <Cargando />;
-  const id = quien ?? perfiles.find((p) => p.rol === 'jugadora')?.id ?? perfiles[0]?.id;
+  const id = quien ?? laJugadora(perfiles)?.id ?? perfiles[0]?.id;
   const suyo = new Map(prog.filter((p) => p.usuario === id).map((p) => [p.dia, p])), vales = ofertas.filter((o) => o.usuario === id);
   const nombre = perfiles.find((p) => p.id === id)?.nombre;
   const hacer = (f: () => Promise<unknown>, m: string) => void guardar(async () => { await f(); await Promise.all([recProg(), recOf()]); cambio(); }, m);

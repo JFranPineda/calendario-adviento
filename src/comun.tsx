@@ -5,6 +5,11 @@ export const Aviso = createContext<(txt: string, tipo?: 'bien' | 'mal') => void>
 export const useAviso = () => useContext(Aviso);
 export const calma = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** La cuenta que el panel muestra por defecto: Valia, aunque existan otras de prueba. */
+export const laJugadora = <T extends { usuario: string; rol: string }>(l: T[]) => l.find((p) => p.usuario === 'valia') ?? l.find((p) => p.rol === 'jugadora');
+/** Número del cupón según su día: no depende de cuántos se hayan sorteado antes. */
+export const folio = (o: { dia: number }, a: { anio: number }) => `N° ${a.anio}-12${String(o.dia).padStart(2, '0')}`;
+
 export function falta(ms: number) {
   const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`;

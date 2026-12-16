@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, configurado, mensaje, mini, sb, urlsFotos, type Calendario, type DiaVista, type Oferta } from './api';
+import { api, configurado, mensaje, mini, sb, tabla, urlsFotos, type Calendario, type DiaVista, type Oferta, type Perfil } from './api';
 import { Caja } from './Caja';
-import { Aviso, Cielo, falta, fechaLarga, Fiesta, useAviso } from './comun';
+import { Aviso, Cielo, falta, fechaLarga, Fiesta, laJugadora, useAviso } from './comun';
 import { CuponViernes, Dia } from './Dia';
 import { Icono, Sprite } from './iconos';
 
@@ -149,7 +149,7 @@ function Inicio() {
       {vista === 'calendario' && (
         <main className="escenario">
           {admin && <div className="barra-admin">
-            <button className={como ? 'activo' : ''} onClick={async () => { if (como) return setComo(null); const { data } = await sb.from('perfiles').select('id').eq('rol', 'jugadora').limit(1).single(); if (data) setComo(data.id as string); }}>{como ? 'Volver a mi vista' : 'Ver como Valia'}</button>
+            <button className={como ? 'activo' : ''} onClick={async () => { if (como) return setComo(null); try { const p = laJugadora(await tabla<Perfil>('perfiles', 'usuario')); if (p) setComo(p.id); } catch (e) { aviso(mensaje(e), 'mal'); } }}>{como ? 'Volver a mi vista' : 'Ver como Valia'}</button>
             {!como && <button onClick={() => { setEnsayo(true); setTimeout(() => { setEnsayo(false); celebrar(); }, 900); }}>Ensayar la sorpresa del 25</button>}
           </div>}
           {cal.dias.length ? <Caja dias={cal.dias} minis={minis} tocar={tocar} tiembla={tiembla} nombre={ajustes.para} abierta={abierta} abrir={() => { sessionStorage.setItem('caja', 'abierta'); setAbierta(true); }} extra={extra} estreno={estreno} tituloExtra={ajustes.titulo_extra} textoExtra={ajustes.texto_extra} />

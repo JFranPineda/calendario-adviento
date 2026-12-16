@@ -28,6 +28,8 @@ React + Vite en GitHub Pages. Cuentas, progreso, cupones y fotos en Supabase (pl
 4. **Authentication > Sign In / Providers**: desactivar *Allow new users to sign up*.
 5. Copiar la URL del proyecto y la clave *publishable* (la `service_role` o *secret* nunca se usa aquí).
 
+**Cuenta de pruebas (opcional).** [supabase/crear-demo.sql](supabase/crear-demo.sql) crea `demo`, una copia de Valia con progreso propio. Conviene desactivarla en Panel > Cuentas al terminar.
+
 ### 2. Fotos
 
 ```bash

@@ -70,6 +70,7 @@ prueba('anónimo no llama a nada más', !!(await anon.rpc('jugar', { p_dia: 1 })
 const jpg = Buffer.from('/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
 for (const n of ['prueba.jpg', 'prueba_mini.jpg']) await j.storage.from('fotos').upload(n, jpg, { contentType: 'image/jpeg', upsert: true });
 const { data: dia4 } = await j.from('dias').select('foto, foto_titulo').eq('dia', 4).single();
+if (dia4.foto === 'prueba.jpg') Object.assign(dia4, { foto: null, foto_titulo: '' }); // restos de una corrida interrumpida
 await j.from('dias').update({ foto: 'prueba.jpg', foto_titulo: 'Título' }).eq('dia', 4);
 prueba('foto bloqueada antes de ganar', !!(await v.storage.from('fotos').download('prueba.jpg')).error);
 prueba('Valia no lista ni sube fotos', ((await v.storage.from('fotos').list()).data ?? []).length === 0 && !!(await v.storage.from('fotos').upload('x.jpg', jpg, { contentType: 'image/jpeg' })).error);
@@ -111,6 +112,30 @@ await j.rpc('admin_cambiar_clave', { p_usuario: idV, p_clave: 'nueva-clave-9' })
 prueba('clave nueva entra, vieja no', !(await entrar('valia', 'nueva-clave-9')).error && !!(await entrar('valia')).error);
 await j.rpc('admin_cambiar_clave', { p_usuario: idV, p_clave: CLAVE_VALIA });
 prueba('preguntas: 7, trivia las recibe', (await v.rpc('jugar', { p_dia: 2 })).data.preguntas.length === 7);
+
+// cuenta demo: copia de Valia con progreso propio
+fijarHoy('2026-12-16');
+sql("truncate public.progreso, public.ofertas; delete from auth.users where email = 'demo@calendario.invalid'");
+const { CLAVE_DEMO = 'demo-local-123' } = process.env;
+const demo = readFileSync(new URL('../supabase/crear-demo.sql', import.meta.url), 'utf8');
+let sinClave = ''; try { sql(demo); } catch (e) { sinClave = String(e.stderr ?? e.message); }
+prueba('demo: avisa si falta la contraseña', /contraseña/.test(sinClave));
+await j.from('perfiles').update({ permisos: { calendario: true, jugar: true, fotos: true, cupones: false } }).eq('id', idV);
+sql(demo.replaceAll('__CLAVE_DEMO__', CLAVE_DEMO));
+const { c: d, error: errorDemo } = await entrar('demo', CLAVE_DEMO);
+prueba('demo entra', !errorDemo && (await nombre('demo', CLAVE_DEMO)).data === 'demo@calendario.invalid', errorDemo?.message);
+const ver = async (c) => { const { data } = await c.rpc('calendario'); const { id, usuario, nombre: n, ...perfil } = data.perfil; return JSON.stringify({ perfil, dias: data.dias, extra: data.extra, ajustes: data.ajustes }); };
+prueba('demo ve exactamente lo mismo que Valia', (await ver(d)) === (await ver(v)));
+await j.from('perfiles').update({ permisos: { calendario: true, jugar: true, fotos: true, cupones: true } }).eq('id', idV);
+sql(demo.replaceAll('__CLAVE_DEMO__', CLAVE_DEMO));
+prueba('repetir el SQL vuelve a copiar los permisos de Valia', (await ver(d)) === (await ver(v)) && (await d.rpc('calendario')).data.perfil.permisos.cupones === true);
+const premioDemo = (await d.rpc('completar', { p_dia: 4 })).data;
+prueba('demo gana y recibe 2 cupones', premioDemo?.oferta?.opciones?.length === 2);
+prueba('lo que juega demo no toca a Valia', (await v.rpc('calendario')).data.dias.every((x) => !x.completado) && (await v.rpc('mis_vales')).data.length === 0);
+prueba('demo tampoco abre días futuros ni administra', !!(await d.rpc('jugar', { p_dia: 17 })).error && ((await d.from('perfiles').select('*')).data ?? []).length === 0);
+await j.from('perfiles').update({ activo: false }).eq('usuario', 'demo');
+prueba('desactivada, demo no ve nada', !!(await d.rpc('calendario')).error && !!(await d.rpc('recompensa', { p_dia: 4 })).error);
+await j.from('perfiles').update({ activo: true }).eq('usuario', 'demo');
 
 fijarHoy(null);
 await j.from('dias').update(dia4).eq('dia', 4);
