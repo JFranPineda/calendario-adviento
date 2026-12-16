@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# PRIVADO: este repo es público. Nunca subir fotos ni datos personales.
+fotos-top/
+expected-design/
+privado/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/

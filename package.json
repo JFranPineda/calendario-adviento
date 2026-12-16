@@ -1,0 +1,32 @@
+{
+  "name": "calendario-adviento",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "probar:juegos": "node --env-file-if-exists=.env.local pruebas/partidas.mjs",
+    "preview": "vite preview",
+    "test": "vitest run pruebas",
+    "probar": "node --env-file-if-exists=.env.local scripts/probar-reglas.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
+    "supabase": "^3.6.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
