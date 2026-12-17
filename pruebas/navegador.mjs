@@ -11,7 +11,7 @@ export async function abrir({ usuario = 'valia', motor = MOTOR } = {}) {
   const p = await (await b.newContext(movil ? { ...devices[movil], locale: 'es-PE' } : { viewport: { width: 1280, height: 900 } })).newPage();
   p.errores = [];
   p.on('pageerror', (e) => p.errores.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && p.errores.push(m.text()));
+  p.on('console', (m) => m.type() === 'error' && !/youtube\.com|doubleclick|googlevideo/.test(m.text() + m.location().url) && p.errores.push(m.text())); // ruido propio de YouTube
   await p.addInitScript(() => sessionStorage.setItem('caja', 'abierta'));
   await p.goto(URL_APP);
   await p.fill('[name=username]', usuario);

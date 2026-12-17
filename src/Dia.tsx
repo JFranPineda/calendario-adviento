@@ -3,6 +3,7 @@ import { api, mensaje, urlsFotos, type Ajustes, type Oferta, type Partida, type 
 import { Fiesta, fechaLarga, folio, useAviso } from './comun';
 import { Icono } from './iconos';
 import { configDe, juego } from './juegos';
+import { Tocadiscos } from './Tocadiscos';
 
 function Vale({ c, pie, clase = '' }: { c: Oferta['opciones'][number]; pie?: string; clase?: string }) {
   return (
@@ -115,9 +116,7 @@ export function Dia({ dia, fecha, completado, directo, ajustes, cerrar, alGanar 
           : fase === 'carga' ? <div className="centro espera"><Icono id="estrella" /></div>
           : fase === 'premio' && premio ? <Premio r={premio} ajustes={ajustes} nuevo={nuevo} cambio={(oferta) => setPremio({ ...premio, oferta })} cerrar={() => dlg.current?.close()} repetir={() => void jugar()} />
           : partida && j && <div className="juego" data-juego={j.id} key={ronda}><j.C cfg={configDe(j, partida.config)} ganar={ganar} preguntas={partida.preguntas} /></div>}
-        {cancion?.cancion_titulo && fase !== 'carga' && (cancion.cancion_url
-          ? <a className="cancion" href={cancion.cancion_url} target="_blank" rel="noreferrer">♪ Canción del día: {cancion.cancion_titulo} ↗</a>
-          : <span className="cancion">♪ Canción del día: {cancion.cancion_titulo}</span>)}
+        {cancion?.cancion_titulo && <Tocadiscos key={cancion.cancion_url} titulo={cancion.cancion_titulo} enlace={cancion.cancion_url} />}
       </div>
       {fase === 'premio' && nuevo && <Fiesta modo="confeti" />}
     </dialog>

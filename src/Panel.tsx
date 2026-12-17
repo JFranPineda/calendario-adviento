@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, mensaje, mini, ok, sb, subirFoto, tabla, urlsFotos, type Ajustes, type Cupon, type DiaAdmin, type Oferta, type Perfil, type Permiso, type Pregunta } from './api';
+import { idYoutube, partirCancion, unirCancion } from './cancion';
 import { laJugadora, useAviso } from './comun';
 import { JUEGOS, juego } from './juegos';
 import type { Campo } from './juegos/base';
@@ -44,6 +45,7 @@ function Dias({ probar, cambio }: { probar: (n: number) => void; cambio: () => v
   useEffect(() => { if (original) setB(original); }, [original]);
   useEffect(() => { const f = (dias ?? []).flatMap((d) => (d.foto ? [mini(d.foto)] : [])); if (f.length) urlsFotos(f).then(setUrls, () => {}); }, [dias]);
   if (!dias || !b) return <Cargando />;
+  const cancion = partirCancion(b.cancion_titulo);
   const j = juego(b.juego), sucio = JSON.stringify(b) !== JSON.stringify(original);
   const repetido = dias.filter((d) => d.juego === b.juego && d.dia !== b.dia).map((d) => d.dia);
   const salvar = () => guardar(async () => { const { dia, ...r } = b; await ok(sb.from('dias').update(r).eq('dia', dia)); await recargar(); cambio(); }, `Día ${b.dia} guardado`);
@@ -64,8 +66,9 @@ function Dias({ probar, cambio }: { probar: (n: number) => void; cambio: () => v
             {url ? <div className="encuadre"><img className="previa" src={url} alt="" /><div><span className="recorte"><img src={url} alt="" style={{ objectPosition: `50% ${b.foco}%` }} /></span><Campo_ l="Encuadre en el cajón" ayuda="Mueve hasta que se vean bien las caras."><input type="range" min={0} max={100} value={b.foco} onChange={(e) => setB({ ...b, foco: Number(e.target.value) })} /></Campo_></div></div> : <p className="tenue">Sin foto. Asígnala en la pestaña Fotos.</p>}
             <Campo_ l="Título de la foto"><input value={b.foto_titulo} onChange={(e) => setB({ ...b, foto_titulo: e.target.value })} /></Campo_>
             <Campo_ l="Mensaje para Valia"><textarea rows={3} value={b.foto_mensaje} onChange={(e) => setB({ ...b, foto_mensaje: e.target.value })} /></Campo_>
-            <Campo_ l="Canción del día (opcional)"><input placeholder="Título · Artista" value={b.cancion_titulo} onChange={(e) => setB({ ...b, cancion_titulo: e.target.value })} /></Campo_>
-            <Campo_ l="Enlace de la canción"><input type="url" placeholder="https://open.spotify.com/…" value={b.cancion_url} onChange={(e) => setB({ ...b, cancion_url: e.target.value })} /></Campo_>
+            <Campo_ l="Canción del día (opcional)"><input placeholder="Nombre del tema" value={cancion.tema} onChange={(e) => setB({ ...b, cancion_titulo: unirCancion(e.target.value, cancion.artista) })} /></Campo_>
+            <Campo_ l="Artista"><input placeholder="Quién la canta" value={cancion.artista} onChange={(e) => setB({ ...b, cancion_titulo: unirCancion(cancion.tema, e.target.value) })} /></Campo_>
+            <Campo_ l="Enlace de YouTube Music" ayuda={!b.cancion_url.trim() ? undefined : idYoutube(b.cancion_url) ? 'Valia la escucha sin salir del calendario.' : 'No es una canción de YouTube: Valia verá un botón que abre el enlace en otra página.'}><input type="url" placeholder="https://music.youtube.com/watch?v=…" value={b.cancion_url} onChange={(e) => setB({ ...b, cancion_url: e.target.value })} /></Campo_>
           </div>
         </div>
         <div className="fila-btn"><button className="btn" disabled={!sucio || ocupado} onClick={() => void salvar()}>Guardar día {b.dia}</button><button className="btn suave" disabled={sucio} onClick={() => probar(b.dia)}>Probar este juego</button></div>

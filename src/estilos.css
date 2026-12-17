@@ -177,7 +177,6 @@ dialog.dia::backdrop { background: #0a0616c4; -webkit-backdrop-filter: blur(5px)
 .dia header h2 { font-size: clamp(1.7rem, 6vw, 2.3rem); margin-top: 2px; }
 .cerrar { position: absolute; right: -8px; top: -8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--vino); } .cerrar:hover { background: var(--rubor); } .cerrar svg { width: 18px; }
 .juego { transition: opacity .5s, transform .5s, filter .5s; animation: aparece .4s; } .saliendo .juego { opacity: 0; transform: scale(1.05); filter: blur(10px) brightness(1.4); }
-.cancion { display: table; margin: 18px auto 0; padding: 8px 18px; border-radius: 99px; background: #e9e4f8; color: #34245f; font-size: .9rem; font-weight: 600; text-decoration: none; }
 
 .premio-dia { display: grid; gap: 18px; justify-items: center; }
 .foto { width: 100%; display: grid; justify-items: center; }
@@ -204,6 +203,29 @@ figcaption { text-align: center; padding: 14px 8px 0; display: grid; gap: 4px; }
 .vale.entero { width: 100%; padding: 20px 22px 16px; } .entero h4 { font-size: 1.6rem; } .vale footer { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 2px dashed #ffffff80; font-size: .82rem; }
 .vale.entero::before, .vale.entero::after { content: ''; position: absolute; bottom: 44px; width: 18px; height: 18px; border-radius: 50%; background: var(--marfil); } .vale.entero::before { left: -9px; } .vale.entero::after { right: -9px; }
 .barras { flex: none; width: 84px; height: 26px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 9px); }
+
+/* ---------- canción del día: portada en su funda, con el vinilo que asoma */
+.cancion { text-align: left; margin-top: 22px; border-radius: 20px; padding: 14px; color: var(--marfil); background: radial-gradient(120% 90% at 85% 0, #33479f 0, transparent 60%), linear-gradient(150deg, var(--noche2), var(--noche) 70%); box-shadow: 0 12px 30px #0a114038, inset 0 0 0 1px #ffffff1f; scroll-margin: 12px; }
+.ficha { display: flex; align-items: center; gap: 14px; }
+.mini { flex: none; width: 76px; height: 76px; border-radius: 8px; overflow: hidden; background: #ffffff1a; transition: width .5s var(--sale), opacity .3s, margin .5s var(--sale); } .mini img { width: 76px; height: 100%; object-fit: cover; display: block; }
+.ficha dl { flex: 1; min-width: 0; display: grid; gap: 7px; } .ficha dt { font-size: .76rem; line-height: 1.2; color: var(--oro); font-weight: 600; } .ficha dd { margin: 0; line-height: 1.25; font-weight: 550; overflow-wrap: anywhere; } .ficha .tema { font: 600 1.28rem/1.15 var(--serif); text-wrap: balance; }
+.play { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: var(--hondo); background: linear-gradient(140deg, #fff0c4, var(--oro) 45%, #d7a45a); box-shadow: 0 6px 18px #0006, inset 0 1px 0 #fff9; transition: transform .25s var(--sale), filter .2s; position: relative; } .play:hover { filter: brightness(1.06); transform: scale(1.04); } .play:active { transform: scale(.94); } .play svg { width: 27px; fill: currentColor; }
+.cancion .play:focus-visible, .avance input:focus-visible { outline-color: var(--oro); }
+.arrancando .play::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2.5px solid var(--oro); border-top-color: transparent; animation: vuelta 1s linear infinite; }
+@keyframes vuelta { to { transform: rotate(360deg); } }
+.plato { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--sale); } .plato { margin: 0 -14px; } .plato > div { overflow: hidden; min-height: 0; } .abierta .plato { grid-template-rows: 1fr; }
+.funda { --lado: clamp(204px, 60vw, 264px); position: relative; width: var(--lado); height: var(--lado); margin: 8px auto 22px; transition: translate .8s var(--sale); }
+.caratula { position: relative; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; background: #060a26; box-shadow: 0 8px 14px #0007, 0 0 0 1px #ffffff2e; } .caratula iframe { display: block; width: 100%; height: 100%; border: 0; }
+.disco { position: absolute; inset: 3%; border-radius: 50%; background: radial-gradient(circle, var(--oro) 0 3%, #0b0b12 3.500% 4%, var(--rojo) 4% 16%, var(--oro2) 16% 17%, transparent 17%), conic-gradient(from 20deg, #ffffff4d 0, transparent 11% 44%, #ffffff3d 50%, transparent 61% 91%, #ffffff4d), repeating-radial-gradient(circle, #15151f 0 2px, #26263a 2.500px 3.500px); box-shadow: 0 6px 12px #0008; transition: translate .9s var(--sale); }
+.disco i { position: absolute; left: 50%; top: 38%; width: 3px; height: 5%; margin-left: -1.5px; border-radius: 2px; background: var(--marfil); }
+.abierta:is(.sonando, .pausa, .anuncio) .disco { translate: 31%; } .abierta:is(.sonando, .pausa, .anuncio) .funda { translate: -13%; }
+.abierta .disco { animation: vuelta 5s linear infinite paused; } .sonando .disco { animation-play-state: running; }
+.abierta .mini { width: 0; opacity: 0; margin-right: -14px; }
+.avance { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 8px; font-size: .84rem; font-variant-numeric: tabular-nums; color: #d8ddff; animation: aparece .5s; }
+.avance input { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; } .avance input:disabled { opacity: .5; cursor: default; }
+.avance input::-webkit-slider-runnable-track { height: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--oro) var(--va), #ffffff3d var(--va)); } .avance input::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: -6px; border-radius: 50%; background: var(--marfil); box-shadow: 0 1px 6px #0008; }
+.avance input::-moz-range-track { height: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--oro) var(--va), #ffffff3d var(--va)); } .avance input::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; background: var(--marfil); }
+.nota { font-size: .88rem; line-height: 1.4; color: #d8ddff; text-align: center; text-wrap: balance; } .nota:not(:empty) { margin-top: 8px; }
 
 /* ---------- panel */
 .panel { background: var(--marfil); color: var(--tinta); border-radius: 22px; padding: clamp(14px, 3vw, 28px); }
@@ -249,6 +271,10 @@ input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-colo
   .dia header h2 { font-size: 1.6rem; } .dia header p { font-size: .86rem; } .dia header .guia { margin-top: 3px; font-size: .9rem; }
   .cerrar { right: 8px; top: 8px; background: var(--rubor); }
   .marco img { max-height: 58dvh; }
+  .ficha { gap: 12px; } .ficha .tema { font-size: 1.16rem; } .play { width: 52px; height: 52px; } .mini { width: 70px; height: 70px; } .mini img { width: 70px; } .abierta .mini { margin-right: -12px; }
+  /* mientras se juega: barra delgada, para que el juego entero quepa en la pantalla */
+  .dia:not(.premio) .cancion:not(.abierta) { margin-top: 12px; padding: 8px 10px; border-radius: 16px; } .dia:not(.premio) .cancion:not(.abierta) :is(.mini, .play) { width: 44px; height: 44px; } .dia:not(.premio) .cancion:not(.abierta) .mini img { width: 44px; } .dia:not(.premio) .cancion:not(.abierta) .play svg { width: 22px; }
+  .dia:not(.premio) .cancion:not(.abierta) dl { gap: 1px; } .dia:not(.premio) .cancion:not(.abierta) dl > div { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: baseline; } .dia:not(.premio) .cancion:not(.abierta) dd { font-size: .92rem; } .dia:not(.premio) .cancion:not(.abierta) .tema { font-size: 1.06rem; }
   .vale { padding: 13px; } .vale .emoji { margin: 8px 0 6px; } .vale p { font-size: .88rem; }
 }
 @keyframes hoja { from { transform: translateY(100%); } }

@@ -53,11 +53,11 @@ for (const d of solo) {
     id = await ev(() => document.querySelector('dialog .juego').dataset.juego);
     await esp(450);
     await foto(`${String(d).padStart(2, '0')}-${id}`);
-    const { ancho, alto } = await ev(() => { const e = document.querySelector('dialog'); return { ancho: e.scrollWidth - e.clientWidth, alto: e.scrollHeight - e.clientHeight }; });
+    const { ancho, alto, baja } = await ev(() => { const e = document.querySelector('dialog'), fin = (x) => x.getBoundingClientRect().bottom; return { ancho: e.scrollWidth - e.clientWidth, alto: Math.ceil(fin(e.querySelector('.juego')) - fin(e)), baja: e.scrollHeight - e.clientHeight }; }); // el juego entero a la vista; la canción puede quedar debajo
     if (ancho > 0 || (alto > 0 && process.env.MOTOR)) throw new Error(`no cabe en pantalla: ancho +${ancho}, alto +${alto}`);
     const nota = await J[id]();
     await p.waitForSelector('dialog .premio-dia .marco img', { timeout: 9000 });
-    console.log('  ok ', d, id, nota ?? '', `${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    console.log('  ok ', d, id, baja > 0 ? `(canción ${baja}px más abajo)` : '', nota ?? '', `${((Date.now() - t0) / 1000).toFixed(1)}s`);
   } catch (e) { mal++; console.log('FALLA', d, id, e.message.split('\n')[0]); await foto('falla-' + d); }
   await ev(() => document.querySelector('dialog')?.close());
   await p.waitForSelector('dialog', { state: 'detached' });

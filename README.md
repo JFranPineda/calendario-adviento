@@ -9,6 +9,7 @@ React + Vite en GitHub Pages. Cuentas, progreso, cupones y fotos en Supabase (pl
 
 - Cada cajón se abre a medianoche de Lima. La fecha la decide el servidor: cambiar el reloj del equipo no abre nada.
 - Al ganar aparece la foto del día. La base solo entrega una foto a quien ganó ese día.
+- Cada día tiene su canción: tema, artista y un tocadiscos que la reproduce desde YouTube sin salir de la página. Sigue sonando al pasar del juego a la foto.
 - Los viernes, encima de la foto, salen dos cupones al azar y se elige uno.
 - Al completar el 25 aparecen los cajones del 26 al 31, cada uno con su fecha.
 - `jesus` administra todo desde la pestaña Panel. `valia` ve, juega y canjea según los permisos que tenga activos.
@@ -39,6 +40,15 @@ node --env-file=.env.produccion scripts/subir-fotos.mjs
 
 Pide la contraseña de `jesus` y sube las fotos según `privado/plan.json`:
 `"día": ["archivo", "título", encuadre de 0 a 100]`. También se pueden subir y asignar desde Panel > Fotos.
+
+Las canciones se cargan igual, desde `privado/canciones.json`, o una por una en Panel > Días y juegos:
+
+```bash
+node --env-file=.env.produccion scripts/subir-canciones.mjs
+```
+
+Conviene el enlace de la pista de audio (canal "Artista - Topic"): muestra la portada del disco en vez de un video.
+El reproductor de YouTube queda a la vista a propósito: sus condiciones no permiten esconderlo y ahí aparece el botón para saltar anuncios.
 
 ### 3. GitHub Pages
 
