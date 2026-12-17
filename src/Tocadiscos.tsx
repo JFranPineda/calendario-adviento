@@ -24,8 +24,8 @@ export function Tocadiscos({ titulo, enlace }: { titulo: string; enlace: string 
     trabado.current = 0;
     if (!id || !rep.current || rescates.current++) { listo.current = false; setEstado('falla'); return; }
     pedido.current = Date.now();
+    setEstado('arrancando'); // antes: YouTube puede contestar al instante que no se puede
     rep.current.loadVideoById({ videoId: id, startSeconds: donde.current });
-    setEstado('arrancando');
   };
 
   // Se prepara al abrir el día: el iPhone solo deja sonar si play ocurre en el mismo toque.
@@ -67,8 +67,8 @@ export function Tocadiscos({ titulo, enlace }: { titulo: string; enlace: string 
     const r = rep.current;
     if (activo) { if (listo.current) r?.pauseVideo(); if (estado !== 'sonando') { pedido.current = 0; setEstado('pausa'); } return; }
     pedido.current = Date.now();
-    if (listo.current) r?.playVideo(); // antes que nada, dentro del mismo toque
     setEstado('arrancando');
+    if (listo.current) r?.playVideo(); // dentro del mismo toque
     if (!abierto) {
       setAbierto(true);
       setTimeout(() => raiz.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 650);
