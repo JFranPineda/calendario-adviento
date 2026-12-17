@@ -18,7 +18,7 @@ export function idYoutube(enlace: string): string | null {
   return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
 
-export type EstadoCancion = 'lista' | 'arrancando' | 'anuncio' | 'sonando' | 'pausa' | 'toca' | 'falla';
+export type EstadoCancion = 'lista' | 'arrancando' | 'anuncio' | 'sonando' | 'pausa' | 'toca' | 'corte' | 'falla';
 /** YouTube no avisa de los anuncios: se notan porque la canción "no empezó" y aun así el tiempo corre. */
 export function estadoDe({ estado, avanza, espera }: { estado: number; avanza: boolean; /** ms desde que se pidió sonar. */ espera: number }): EstadoCancion {
   if (estado === 1) return 'sonando';

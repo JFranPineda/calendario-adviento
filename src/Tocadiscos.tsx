@@ -5,6 +5,7 @@ const NOTA: Partial<Record<EstadoCancion, string>> = {
   arrancando: 'Poniendo el disco…',
   anuncio: 'YouTube pasa un anuncio y luego empieza. Si aparece «Saltar», tócalo en la portada.',
   toca: 'Toca la portada para que empiece.',
+  corte: 'Se cortó la música. Dale play otra vez.',
   falla: 'YouTube no dejó que suene aquí. Escúchala en su página.',
 };
 
@@ -13,16 +14,23 @@ export function Tocadiscos({ titulo, enlace }: { titulo: string; enlace: string 
   const { tema, artista } = partirCancion(titulo), id = idYoutube(enlace);
   const raiz = useRef<HTMLElement>(null), caja = useRef<HTMLDivElement>(null), rep = useRef<Reproductor | null>(null);
   const listo = useRef(false), pedido = useRef(0), antes = useRef(0), moviendo = useRef(false);
-  const donde = useRef(0), trabado = useRef(0), rescates = useRef(0);
+  const donde = useRef(0), trabado = useRef(0), rescates = useRef(0), sono = useRef(false);
   const [abierto, setAbierto] = useState(false);
   const [estado, setEstado] = useState<EstadoCancion>('lista');
   const [t, setT] = useState(0);
   const [dura, setDura] = useState(0);
+  const [armado, setArmado] = useState(0); // sube para cambiar el reproductor por uno nuevo
 
-  // YouTube a veces se traba al adelantar: se recarga una vez desde el mismo segundo.
+  // YouTube a veces se traba al adelantar: primero se recarga desde ese segundo y, si no basta, se cambia el reproductor.
   const rescatar = () => {
     trabado.current = 0;
-    if (!id || !rep.current || rescates.current++) { listo.current = false; setEstado('falla'); return; }
+    if (!id || !rep.current || rescates.current++) {
+      listo.current = false;
+      if (!sono.current) { setEstado('falla'); return; }
+      sono.current = false; pedido.current = 0; donde.current = 0;
+      setT(0); setEstado('corte'); setArmado((n) => n + 1);
+      return;
+    }
     pedido.current = Date.now();
     setEstado('arrancando'); // antes: YouTube puede contestar al instante que no se puede
     rep.current.loadVideoById({ videoId: id, startSeconds: donde.current });
@@ -38,7 +46,7 @@ export function Tocadiscos({ titulo, enlace }: { titulo: string; enlace: string 
       falla: (codigo) => { if (!vivo) return; if (codigo === 5 && pedido.current) rescatar(); else { listo.current = false; setEstado('falla'); } },
     }, () => vivo).then((r) => { if (vivo) rep.current = r; else r?.destroy(); }, () => { if (vivo) setEstado('falla'); });
     return () => { vivo = false; rep.current?.destroy(); rep.current = null; };
-  }, [id]);
+  }, [id, armado]);
 
   useEffect(() => {
     if (!abierto) return;
@@ -52,7 +60,7 @@ export function Tocadiscos({ titulo, enlace }: { titulo: string; enlace: string 
       }
       if (e === 1) pedido.current ||= Date.now(); // también puede empezar tocando la portada
       if (!pedido.current) return;
-      if (e === 1) rescates.current = 0;
+      if (e === 1) { rescates.current = 0; sono.current = true; }
       trabado.current = e === 3 && !avanza ? trabado.current || Date.now() : 0;
       if (trabado.current && Date.now() - trabado.current > 8000) return rescatar();
       const nuevo = estadoDe({ estado: e, avanza, espera });
