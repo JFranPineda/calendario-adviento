@@ -17,15 +17,16 @@ function Vale({ c, pie, clase = '' }: { c: Oferta['opciones'][number]; pie?: str
   );
 }
 
-export function CuponViernes({ oferta, ajustes, cambio, guardar }: { oferta: Oferta; ajustes: Ajustes; cambio: (o: Oferta) => void; guardar?: () => void }) {
+export function ElegirCupon({ oferta, ajustes, cambio, guardar }: { oferta: Oferta; ajustes: Ajustes; cambio: (o: Oferta) => void; guardar?: () => void }) {
   const [sel, setSel] = useState<number | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const aviso = useAviso();
   const hacer = async (f: () => Promise<Oferta>) => { setOcupado(true); try { cambio(await f()); } catch (e) { aviso(mensaje(e), 'mal'); } finally { setOcupado(false); } };
   if (oferta.elegido === null) return (
     <section className="cupones">
-      <h3>Es viernes: elige un cupón</h3>
-      <div className="dos">{oferta.opciones.map((c, i) => (
+      <h3>Elige un cupón</h3>
+      {oferta.opciones.length > 1 && <p>Son {oferta.opciones.length}, pero solo puedes quedarte con uno.</p>}
+      <div className="opciones-vale">{oferta.opciones.map((c, i) => (
         <button key={i} aria-pressed={sel === i} className={sel === i ? 'sel' : sel !== null ? 'otro' : ''} onClick={() => setSel(i)}><Vale c={c} /></button>))}</div>
       <button className="btn" disabled={sel === null || ocupado} onClick={() => hacer(() => api.elegir(oferta.dia, sel!))}>{sel === null ? 'Toca el que más te guste' : 'Me quedo con este'}</button>
     </section>
@@ -61,7 +62,7 @@ function Premio({ r, ajustes, nuevo, cambio, cerrar, repetir }: { r: Recompensa;
   }, [r.foto]);
   return (
     <div className="premio-dia">
-      {r.oferta && <CuponViernes oferta={r.oferta} ajustes={ajustes} cambio={cambio} guardar={cerrar} />}
+      {r.oferta && <ElegirCupon oferta={r.oferta} ajustes={ajustes} cambio={cambio} guardar={cerrar} />}
       <figure className={`foto ${nuevo ? ENTRADAS[r.dia % ENTRADAS.length] : 'directa'} ${url ? 'lista' : ''}`}>
         {url ? <div className="marco"><img src={url} alt={r.foto_titulo || `Recuerdo del día ${r.dia}`} /><i className="brillo" />{nuevo && <span className="polvo" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${0.5 + (i % 7) * 0.14}s` }} />)}</span>}</div>
           : r.foto && !falla ? <div className="marco espera"><Icono id="estrella" /></div>

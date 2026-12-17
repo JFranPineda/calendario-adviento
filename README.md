@@ -10,7 +10,7 @@ React + Vite en GitHub Pages. Cuentas, progreso, cupones y fotos en Supabase (pl
 - Cada cajón se abre a medianoche de Lima. La fecha la decide el servidor: cambiar el reloj del equipo no abre nada.
 - Al ganar aparece la foto del día. La base solo entrega una foto a quien ganó ese día.
 - Cada día tiene su canción: tema, artista y un tocadiscos que la reproduce desde YouTube sin salir de la página. Sigue sonando al pasar del juego a la foto.
-- Los viernes, encima de la foto, salen dos cupones al azar y se elige uno.
+- Los días 4, 11, 18, 25 y 31, encima de la foto, salen tres cupones al azar y se elige uno solo.
 - Al completar el 25 aparecen los cajones del 26 al 31, cada uno con su fecha.
 - `jesus` administra todo desde la pestaña Panel. `valia` ve, juega y canjea según los permisos que tenga activos.
 

@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { api, configurado, mensaje, mini, sb, tabla, urlsFotos, type Calendario, type DiaVista, type Oferta, type Perfil } from './api';
 import { Caja } from './Caja';
 import { Aviso, Cielo, falta, fechaLarga, Fiesta, laJugadora, useAviso } from './comun';
-import { CuponViernes, Dia } from './Dia';
+import { ElegirCupon, Dia } from './Dia';
 import { Icono, Sprite } from './iconos';
 
 const Panel = lazy(() => import('./Panel'));
@@ -35,7 +35,7 @@ function Vales({ cal, abrirDia }: { cal: Calendario; abrirDia: (n: number) => vo
   const aviso = useAviso();
   useEffect(() => { api.misVales().then(setL, (e) => { aviso(mensaje(e), 'mal'); setL([]); }); }, [cal]);
   if (!l) return <div className="centro espera"><Icono id="estrella" /></div>;
-  if (!l.length) return <div className="vacio"><Icono id="estrella" /><h3>Aún no hay cupones</h3><p>Gana el juego de un viernes, los días con estrella, y elige el primero.</p></div>;
+  if (!l.length) return <div className="vacio"><Icono id="estrella" /><h3>Aún no hay cupones</h3><p>Gana el juego de un cajón con estrella y elige el primero.</p></div>;
   const fecha = (n: number) => cal.dias.find((d) => d.dia === n)?.fecha;
   return (
     <ul className="lista-vales">{l.map((o) => {
@@ -47,7 +47,7 @@ function Vales({ cal, abrirDia }: { cal: Calendario; abrirDia: (n: number) => vo
             <span><strong>{c?.titulo ?? 'Tienes un cupón por elegir'}</strong><small>{fecha(o.dia) && fechaLarga(fecha(o.dia)!)}</small></span>
             <span className={'sello ' + (o.canjeado_en ? 'usado' : '')}>{!c ? 'Elegir' : o.canjeado_en ? 'Canjeado' : 'Canjear'}</span>
           </button>
-          {c && abierto === o.dia && <CuponViernes oferta={o} ajustes={cal.ajustes} cambio={(n) => setL(l.map((x) => (x.dia === n.dia ? n : x)))} />}
+          {c && abierto === o.dia && <ElegirCupon oferta={o} ajustes={cal.ajustes} cambio={(n) => setL(l.map((x) => (x.dia === n.dia ? n : x)))} />}
         </li>);
     })}</ul>
   );
@@ -155,7 +155,7 @@ function Inicio() {
           {cal.dias.length ? <Caja dias={cal.dias} minis={minis} tocar={tocar} tiembla={tiembla} nombre={ajustes.para} abierta={abierta} abrir={() => { sessionStorage.setItem('caja', 'abierta'); setAbierta(true); }} extra={extra} estreno={estreno} tituloExtra={ajustes.titulo_extra} textoExtra={ajustes.texto_extra} />
             : <div className="vacio"><Icono id="luna" /><h3>El calendario está en pausa</h3><p>{ajustes.de} lo abrirá pronto.</p></div>}
           <div className="piso">
-            <p className="leyenda"><Icono id="estrella" /> Los viernes traen cupón. Cada cajón se abre a medianoche, hora de Lima.</p>
+            <p className="leyenda"><Icono id="estrella" /> Los cajones con estrella traen cupón. Cada cajón se abre a medianoche, hora de Lima.</p>
             <div className="pies"><Icono id="mariposa" /><Icono id="tacon" /><Icono id="capsula" /></div>
           </div>
         </main>

@@ -122,9 +122,11 @@ language sql stable security definer set search_path = '' as $$
   select make_date((select anio from public.ajustes where id = 1), 12, p_dia);
 $$;
 
-create or replace function privado.es_viernes(p_dia int) returns boolean
-language sql stable set search_path = '' as $$
-  select extract(isodow from privado.fecha(p_dia)) = 5;
+-- Fechas con cupón, elegidas por Jesus. El 31 solo se ve después de ganar el 25.
+drop function if exists privado.es_viernes(int);
+create or replace function privado.trae_cupon(p_dia int) returns boolean
+language sql immutable set search_path = '' as $$
+  select p_dia in (4, 11, 18, 25, 31);
 $$;
 
 create or replace function privado.tiene_extra(p_usuario uuid) returns boolean
@@ -163,29 +165,37 @@ begin
   end if;
 end $$;
 
--- Crea las dos opciones del viernes. Prefiere cupones que todavía no eligió.
+-- Sortea hasta tres opciones y se elige una. Prefiere cupones que todavía no eligió. Si una oferta
+-- sin elegir tiene menos de tres, la completa sin cambiar las que ya se vieron.
 create or replace function privado.asegurar_oferta(p_dia int) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_opciones jsonb;
+declare
+  v_oferta public.ofertas;
+  v_tiene  jsonb;
+  v_nuevas jsonb;
 begin
-  if not privado.es_viernes(p_dia) or not privado.puede('cupones') then return; end if;
+  if not privado.trae_cupon(p_dia) or not privado.puede('cupones') then return; end if;
   if not exists (select 1 from public.progreso where usuario = auth.uid() and dia = p_dia) then return; end if;
-  if exists (select 1 from public.ofertas where usuario = auth.uid() and dia = p_dia) then return; end if;
+  select * into v_oferta from public.ofertas where usuario = auth.uid() and dia = p_dia;
+  v_tiene := coalesce(v_oferta.opciones, '[]'::jsonb);
+  if v_oferta.elegido is not null or jsonb_array_length(v_tiene) >= 3 then return; end if;
 
   select jsonb_agg(jsonb_build_object('id', t.id, 'emoji', t.emoji, 'titulo', t.titulo, 'detalle', t.detalle))
-    into v_opciones
+    into v_nuevas
   from (
     select c.* from public.cupones c
     where c.activo
+      and not exists (select 1 from jsonb_array_elements(v_tiene) x where (x ->> 'id')::bigint = c.id)
     order by exists (
       select 1 from public.ofertas o
       where o.usuario = auth.uid() and o.elegido is not null
         and (o.opciones -> o.elegido ->> 'id')::bigint = c.id), random()
-    limit 2) t;
+    limit 3 - jsonb_array_length(v_tiene)) t;
 
-  if v_opciones is null then return; end if;
-  insert into public.ofertas (usuario, dia, opciones) values (auth.uid(), p_dia, v_opciones)
-  on conflict do nothing;
+  if v_nuevas is null then return; end if;
+  insert into public.ofertas as o (usuario, dia, opciones) values (auth.uid(), p_dia, v_tiene || v_nuevas)
+  on conflict (usuario, dia) do update set opciones = excluded.opciones
+    where o.elegido is null and o.opciones = v_tiene; -- dos aperturas a la vez no suman de más
 end $$;
 
 -- ------------------------------------------------------------ entrar con el nombre de usuario
@@ -245,7 +255,7 @@ begin
         'fecha', privado.fecha(d.dia),
         'abre', (privado.fecha(d.dia)::timestamp at time zone 'America/Lima'),
         'hoy', privado.fecha(d.dia) = privado.hoy(),
-        'viernes', privado.es_viernes(d.dia),
+        'cupon', privado.trae_cupon(d.dia),
         'abierto', v_todo or privado.dia_abierto(d.dia, v_quien),
         'completado', p.dia is not null,
         'foto', case when p.dia is not null and privado.puede('fotos') then d.foto end,

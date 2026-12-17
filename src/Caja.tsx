@@ -42,12 +42,12 @@ function Cajones({ plano, arte, dias, minis, tocar, tiembla }: Props & { plano: 
       <button key={n} data-dia={n} onClick={() => tocar(d)}
         className={`cajon ${estado} p${(n * 7) % 5} ${d.hoy ? 'hoy' : ''} ${tiembla === n ? 'tiembla' : ''} ${h <= 2 ? 'bajo' : ''} ${img ? 'con-foto' : ''} ${w / h > 2.3 && w > 5 ? 'ancho' : ''}`}
         style={{ left: `${(x / plano.W) * 100}%`, top: `${(y / plano.H) * 100}%`, width: `${(w / plano.W) * 100}%`, height: `${(h / plano.H) * 100}%`, '--i': i } as CSSProperties}
-        aria-label={`Día ${n}${d.hoy ? ', hoy' : ''}: ${d.completado ? 'ganado' : d.abierto ? 'listo para jugar' : 'cerrado'}${d.viernes ? ', trae cupón' : ''}`}>
+        aria-label={`Día ${n}${d.hoy ? ', hoy' : ''}: ${d.completado ? 'ganado' : d.abierto ? 'listo para jugar' : 'cerrado'}${d.cupon ? ', trae cupón' : ''}`}>
         <span className="frente" style={fondo}>
           {img && <img src={img} alt="" loading="lazy" style={{ objectPosition: `50% ${d.foco}%` }} />}
           <i className="muesca" />
           <b>{n}</b>
-          {d.viernes && <span className="premio"><Icono id="estrella" /></span>}
+          {d.cupon && <span className="premio"><Icono id="estrella" /></span>}
           {estado === 'cerrado' && <Icono id="candado" className="candado" />}
         </span>
       </button>

@@ -198,7 +198,8 @@ figcaption { text-align: center; padding: 14px 8px 0; display: grid; gap: 4px; }
 .destello .marco { animation: destello 1.8s var(--sale); } @keyframes destello { from { filter: brightness(4) saturate(0); transform: scale(.72); opacity: 0; } 45% { filter: brightness(1.8); } }
 
 .cupones { width: 100%; text-align: center; display: grid; justify-items: center; gap: 14px; animation: revela .8s .2s var(--sale) backwards; } .cupones h3 { font-size: 1.35rem; } .cupones .fila-btn { margin-top: 0; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; } .dos > button { border-radius: 16px; transition: transform .35s var(--sale), opacity .35s; display: grid; } .dos .sel { transform: translateY(-5px); outline: 3px solid var(--oro2); outline-offset: 3px; } .dos .otro { opacity: .55; }
+.cupones > p { margin-top: -8px; color: var(--tenue); font-size: .95rem; }
+.opciones-vale { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; width: 100%; } .opciones-vale > button { border-radius: 16px; transition: transform .35s var(--sale), opacity .35s; display: grid; } .opciones-vale .sel { transform: translateY(-5px); outline: 3px solid var(--oro2); outline-offset: 3px; } .opciones-vale .otro { opacity: .55; }
 .vale { position: relative; text-align: left; color: #fff; background: linear-gradient(135deg, #e0103f, #a00026); border-radius: 16px; padding: 16px; height: 100%; } .vale > small { opacity: .9; font-weight: 600; } .vale .emoji { display: block; margin: 12px 0 8px; } .vale h4 { font-size: clamp(1.05rem, 4vw, 1.3rem); } .vale p { font-size: .92rem; margin-top: 5px; line-height: 1.4; color: #ffe9e6; }
 .vale.entero { width: 100%; padding: 20px 22px 16px; } .entero h4 { font-size: 1.6rem; } .vale footer { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 2px dashed #ffffff80; font-size: .82rem; }
 .vale.entero::before, .vale.entero::after { content: ''; position: absolute; bottom: 44px; width: 18px; height: 18px; border-radius: 50%; background: var(--marfil); } .vale.entero::before { left: -9px; } .vale.entero::after { right: -9px; }
@@ -275,6 +276,8 @@ input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-colo
   /* mientras se juega: barra delgada, para que el juego entero quepa en la pantalla */
   .dia:not(.premio) .cancion:not(.abierta) { margin-top: 12px; padding: 8px 10px; border-radius: 16px; } .dia:not(.premio) .cancion:not(.abierta) :is(.mini, .play) { width: 44px; height: 44px; } .dia:not(.premio) .cancion:not(.abierta) .mini img { width: 44px; } .dia:not(.premio) .cancion:not(.abierta) .play svg { width: 22px; }
   .dia:not(.premio) .cancion:not(.abierta) dl { gap: 1px; } .dia:not(.premio) .cancion:not(.abierta) dl > div { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: baseline; } .dia:not(.premio) .cancion:not(.abierta) dd { font-size: .92rem; } .dia:not(.premio) .cancion:not(.abierta) .tema { font-size: 1.06rem; }
+  /* tres cupones en el teléfono: uno debajo de otro, con el dibujo a la izquierda */
+  .opciones-vale { grid-auto-flow: row; grid-auto-columns: auto; gap: 10px; } .opciones-vale .vale { display: grid; grid-template-columns: 46px 1fr; column-gap: 12px; align-content: center; padding: 14px 16px; } .opciones-vale .vale > small { display: none; } .opciones-vale .vale .emoji { grid-row: 1 / 3; align-self: center; margin: 0; font-size: 2.2rem; } .opciones-vale .vale p { margin-top: 2px; } .opciones-vale .sel { transform: none; }
   .vale { padding: 13px; } .vale .emoji { margin: 8px 0 6px; } .vale p { font-size: .88rem; }
 }
 @keyframes hoja { from { transform: translateY(100%); } }

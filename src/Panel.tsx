@@ -180,7 +180,7 @@ function EditorCupon({ c, listo, cancelar }: { c: Partial<Cupon>; listo: () => v
     <div className="tarjeta">
       <div className="emoji-titulo"><Campo_ l="Emoji"><input value={b.emoji} onChange={(e) => setB({ ...b, emoji: e.target.value })} /></Campo_><Campo_ l="Título"><input value={b.titulo} onChange={(e) => setB({ ...b, titulo: e.target.value })} /></Campo_></div>
       <Campo_ l="Detalle"><textarea rows={2} value={b.detalle} onChange={(e) => setB({ ...b, detalle: e.target.value })} /></Campo_>
-      <label className="check"><input type="checkbox" checked={b.activo} onChange={(e) => setB({ ...b, activo: e.target.checked })} /> Entra al sorteo de los viernes</label>
+      <label className="check"><input type="checkbox" checked={b.activo} onChange={(e) => setB({ ...b, activo: e.target.checked })} /> Entra al sorteo</label>
       <div className="fila-btn"><button className="btn" disabled={ocupado} onClick={() => void salvar()}>Guardar cupón</button><button className="btn suave" onClick={cancelar}>Cancelar</button></div>
     </div>
   );
@@ -194,7 +194,7 @@ function Cupones() {
   return (
     <div>
       <div className="fila-btn izq"><button className="btn" onClick={() => setEd('nuevo')}>Nuevo cupón</button></div>
-      <p className="tenue">Cada viernes salen 2 al azar de los {activos} activos y Valia elige uno. {activos < 2 && 'Activa al menos 2 para que pueda elegir. '}Los que ya ganó no cambian si editas o borras aquí.</p>
+      <p className="tenue">Los días 4, 11, 18, 25 y 31 salen 3 al azar de los {activos} activos y Valia se queda con uno. {activos < 3 && 'Activa al menos 3 para que salgan completos. '}Los que ya ganó no cambian si editas o borras aquí.</p>
       {ed === 'nuevo' && <EditorCupon c={{}} listo={listo} cancelar={() => setEd(null)} />}
       <ul className="p-lista">{l.map((c) => ed === c.id ? <li key={c.id}><EditorCupon c={c} listo={listo} cancelar={() => setEd(null)} /></li> : (
         <li key={c.id} className={'fila ' + (c.activo ? '' : 'apagada')}>
@@ -234,7 +234,7 @@ function Progreso({ cambio }: { cambio: () => void }) {
   );
 }
 
-const PERMISOS: [Permiso, string][] = [['calendario', 'Ver el calendario'], ['jugar', 'Jugar'], ['fotos', 'Ver las fotos que gana'], ['cupones', 'Recibir cupones los viernes']];
+const PERMISOS: [Permiso, string][] = [['calendario', 'Ver el calendario'], ['jugar', 'Jugar'], ['fotos', 'Ver las fotos que gana'], ['cupones', 'Recibir cupones']];
 function Cuenta({ p, listo }: { p: Perfil; listo: () => void }) {
   const [b, setB] = useState(p);
   const [clave, setClave] = useState('');
@@ -272,7 +272,7 @@ function Textos({ cambio }: { cambio: () => void }) {
     <div className="tarjeta">
       <div className="dos-col"><div>{t('titulo', 'Título')}{t('subtitulo', 'Frase bajo el título')}{t('titulo_extra', 'Título de la sorpresa (26 al 31)')}{t('texto_extra', 'Texto de la sorpresa')}</div>
         <div>{t('para', 'Para')}{t('de', 'De')}{t('whatsapp', 'Tu WhatsApp', 'Con código de país y sin signos. Perú: 51 y tus 9 dígitos. Ahí llegan los canjes.')}
-          <Campo_ l="Año" ayuda="De aquí salen las fechas y qué días son viernes."><input type="number" min={2024} max={2100} value={b.anio} onChange={(e) => setB({ ...b, anio: Number(e.target.value) })} /></Campo_></div></div>
+          <Campo_ l="Año" ayuda="De aquí salen las fechas."><input type="number" min={2024} max={2100} value={b.anio} onChange={(e) => setB({ ...b, anio: Number(e.target.value) })} /></Campo_></div></div>
       <button className="btn" disabled={ocupado || JSON.stringify(b) === JSON.stringify(l?.[0])} onClick={() => void guardar(async () => { const { id, ...r } = b; await ok(sb.from('ajustes').update(r).eq('id', id)); await recargar(); cambio(); }, 'Textos guardados')}>Guardar textos</button>
     </div>
   );

@@ -43,7 +43,8 @@ fijarHoy('2026-12-16');
 let cal = (await v.rpc('calendario')).data;
 prueba('16 dic: ve 25 días', cal.dias.length === 25);
 prueba('16 dic: abiertos exactamente 1 al 16', cal.dias.filter((d) => d.abierto).map((d) => d.dia).join() === Array.from({ length: 16 }, (_, i) => i + 1).join());
-prueba('viernes = 4, 11, 18, 25', cal.dias.filter((d) => d.viernes).map((d) => d.dia).join() === '4,11,18,25');
+const conCupon = (c) => c.dias.filter((d) => d.cupon).map((d) => d.dia).join();
+prueba('traen cupón exactamente 4, 11, 18 y 25; el 31 no se adelanta', conCupon(cal) === '4,11,18,25', conCupon(cal));
 prueba('calendario no filtra juego ni foto de días sin ganar', !JSON.stringify(cal.dias).includes('juego') && cal.dias.every((d) => !d.foto));
 prueba('día 17 no se puede abrir', /cerrado/.test((await v.rpc('jugar', { p_dia: 17 })).error?.message));
 prueba('día 17 no se puede completar', !!(await v.rpc('completar', { p_dia: 17 })).error);
@@ -75,17 +76,34 @@ await j.from('dias').update({ foto: 'prueba.jpg', foto_titulo: 'Título' }).eq('
 prueba('foto bloqueada antes de ganar', !!(await v.storage.from('fotos').download('prueba.jpg')).error);
 prueba('Valia no lista ni sube fotos', ((await v.storage.from('fotos').list()).data ?? []).length === 0 && !!(await v.storage.from('fotos').upload('x.jpg', jpg, { contentType: 'image/jpeg' })).error);
 
-// viernes y cupones
+// cupones: tres opciones, se elige una
 const premio = (await v.rpc('completar', { p_dia: 4 })).data;
-prueba('viernes da 2 cupones distintos', premio?.oferta?.opciones?.length === 2 && premio.oferta.opciones[0].id !== premio.oferta.opciones[1].id);
+const ids = (o) => (o?.opciones ?? []).map((c) => c.id), distintos = (o, n) => ids(o).length === n && new Set(ids(o)).size === n;
+prueba('día 4 da 3 cupones distintos', distintos(premio?.oferta, 3), JSON.stringify(ids(premio?.oferta)));
 prueba('repetir no cambia los cupones', JSON.stringify((await v.rpc('completar', { p_dia: 4 })).data.oferta) === JSON.stringify(premio.oferta));
 prueba('foto visible tras ganar', !(await v.storage.from('fotos').download('prueba.jpg')).error && !(await v.storage.from('fotos').download('prueba_mini.jpg')).error);
-prueba('martes no da cupón', (await v.rpc('completar', { p_dia: 1 })).data.oferta === null);
+prueba('un día sin estrella no da cupón', (await v.rpc('completar', { p_dia: 1 })).data.oferta === null);
 prueba('no canjea sin elegir', !!(await v.rpc('canjear_cupon', { p_dia: 4 })).error);
-prueba('elige uno', (await v.rpc('elegir_cupon', { p_dia: 4, p_opcion: 1 })).data?.elegido === 1);
+prueba('no elige una opción que no existe', !!(await v.rpc('elegir_cupon', { p_dia: 4, p_opcion: 3 })).error && !!(await v.rpc('elegir_cupon', { p_dia: 4, p_opcion: -1 })).error);
+prueba('puede elegir la tercera', (await v.rpc('elegir_cupon', { p_dia: 4, p_opcion: 2 })).data?.elegido === 2);
 prueba('no elige dos veces', !!(await v.rpc('elegir_cupon', { p_dia: 4, p_opcion: 0 })).error);
 prueba('canjea', !!(await v.rpc('canjear_cupon', { p_dia: 4 })).data?.canjeado_en);
 prueba('mis_vales', (await v.rpc('mis_vales')).data.length === 1);
+const dia11 = (await v.rpc('completar', { p_dia: 11 })).data.oferta;
+prueba('día 11 da 3 y no repite el que ya eligió', distintos(dia11, 3) && !ids(dia11).includes(ids(premio.oferta)[2]));
+// ofertas de antes, con 2 opciones
+sql("update public.ofertas set opciones = opciones - 2 where dia = 11");
+const completa = (await v.rpc('recompensa', { p_dia: 11 })).data.oferta;
+prueba('una oferta de 2 sin elegir se completa a 3 y conserva las suyas', distintos(completa, 3) && ids(completa).slice(0, 2).join() === ids(dia11).slice(0, 2).join(), JSON.stringify([ids(dia11), ids(completa)]));
+sql("update public.ofertas set opciones = opciones - 2 where dia = 11");
+await v.rpc('elegir_cupon', { p_dia: 11, p_opcion: 0 });
+prueba('una oferta ya elegida no cambia', ids((await v.rpc('recompensa', { p_dia: 11 })).data.oferta).length === 2);
+// pocos cupones activos
+sql('create table if not exists privado.prueba_activos as select id from public.cupones where activo; update public.cupones set activo = false where id not in (select id from public.cupones order by id limit 2); delete from public.ofertas where dia = 11');
+const pocos = (await v.rpc('recompensa', { p_dia: 11 })).data.oferta;
+prueba('con solo 2 activos ofrece 2', distintos(pocos, 2));
+sql('update public.cupones set activo = true where id in (select id from privado.prueba_activos); drop table privado.prueba_activos');
+prueba('al activar más, se completa a 3', distintos((await v.rpc('recompensa', { p_dia: 11 })).data.oferta, 3));
 
 // sorpresa del 25
 fijarHoy('2026-12-25');
@@ -95,7 +113,17 @@ cal = (await v.rpc('calendario')).data;
 prueba('al ganar el 25 aparecen hasta el 31', cal.extra && cal.dias.length === 31);
 prueba('pero 26 a 31 siguen cerrados el 25', cal.dias.filter((d) => d.dia > 25).every((d) => !d.abierto));
 fijarHoy('2026-12-26');
+prueba('con la sorpresa abierta, el 31 también trae cupón', conCupon(cal) === '4,11,18,25,31', conCupon(cal));
 prueba('26 dic abre el 26 y no el 27', !(await v.rpc('jugar', { p_dia: 26 })).error && !!(await v.rpc('jugar', { p_dia: 27 })).error);
+
+prueba('día 25 da 3 cupones', distintos((await v.rpc('recompensa', { p_dia: 25 })).data.oferta, 3));
+prueba('día 26 no da cupón', (await v.rpc('completar', { p_dia: 26 })).data.oferta === null);
+fijarHoy('2026-12-31');
+prueba('día 31 da 3 cupones y se elige uno', distintos((await v.rpc('completar', { p_dia: 31 })).data.oferta, 3) && (await v.rpc('elegir_cupon', { p_dia: 31, p_opcion: 0 })).data?.elegido === 0 && !!(await v.rpc('elegir_cupon', { p_dia: 31, p_opcion: 1 })).error);
+sql('update public.ajustes set anio = 2027 where id = 1');
+prueba('son fechas fijas: en otro año siguen siendo las mismas', conCupon((await j.rpc('calendario')).data) === '4,11,18,25,31');
+sql('update public.ajustes set anio = 2026 where id = 1');
+fijarHoy('2026-12-26');
 
 // permisos administrables
 await j.from('perfiles').update({ permisos: { calendario: true, jugar: false, fotos: false, cupones: false } }).eq('id', idV);
@@ -130,7 +158,7 @@ await j.from('perfiles').update({ permisos: { calendario: true, jugar: true, fot
 sql(demo.replaceAll('__CLAVE_DEMO__', CLAVE_DEMO));
 prueba('repetir el SQL vuelve a copiar los permisos de Valia', (await ver(d)) === (await ver(v)) && (await d.rpc('calendario')).data.perfil.permisos.cupones === true);
 const premioDemo = (await d.rpc('completar', { p_dia: 4 })).data;
-prueba('demo gana y recibe 2 cupones', premioDemo?.oferta?.opciones?.length === 2);
+prueba('demo gana y recibe 3 cupones', distintos(premioDemo?.oferta, 3));
 prueba('lo que juega demo no toca a Valia', (await v.rpc('calendario')).data.dias.every((x) => !x.completado) && (await v.rpc('mis_vales')).data.length === 0);
 prueba('demo tampoco abre días futuros ni administra', !!(await d.rpc('jugar', { p_dia: 17 })).error && ((await d.from('perfiles').select('*')).data ?? []).length === 0);
 await j.from('perfiles').update({ activo: false }).eq('usuario', 'demo');

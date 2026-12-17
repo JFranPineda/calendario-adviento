@@ -8,7 +8,7 @@ export const sb = createClient(URL_ || 'http://localhost', KEY || 'sin-configura
 export type Permiso = 'calendario' | 'jugar' | 'fotos' | 'cupones';
 export type Perfil = { id: string; usuario: string; nombre: string; rol: 'admin' | 'jugadora'; activo: boolean; permisos: Record<Permiso, boolean> };
 export type Ajustes = { id: number; titulo: string; subtitulo: string; titulo_extra: string; texto_extra: string; de: string; para: string; whatsapp: string; anio: number };
-export type DiaVista = { dia: number; fecha: string; abre: string; hoy: boolean; viernes: boolean; abierto: boolean; completado: boolean; foto: string | null; foco: number; foto_titulo: string | null };
+export type DiaVista = { dia: number; fecha: string; abre: string; hoy: boolean; cupon: boolean; abierto: boolean; completado: boolean; foto: string | null; foco: number; foto_titulo: string | null };
 export type Calendario = { ahora: string; perfil: Perfil; ajustes: Ajustes; extra: boolean; dias: DiaVista[] };
 export type Pregunta = { id: number; tema: string; texto: string; opciones: string[]; correcta: number; explicacion: string; activa: boolean };
 export type Cupon = { id: number; emoji: string; titulo: string; detalle: string; activo: boolean };
@@ -44,7 +44,11 @@ export const api = {
     if (error) throw new Fallo(mensaje(error));
   },
   salir: () => sb.auth.signOut({ scope: 'local' }),
-  calendario: (como?: string) => rpc<Calendario>('calendario', como ? { p_usuario: como } : {}),
+  async calendario(como?: string) {
+    const c = await rpc<Calendario>('calendario', como ? { p_usuario: como } : {});
+    // Una base sin actualizar todavía responde "viernes" en lugar de "cupon".
+    return { ...c, dias: c.dias.map((d) => ({ ...d, cupon: d.cupon ?? (d as unknown as { viernes?: boolean }).viernes ?? false })) };
+  },
   jugar: (dia: number) => rpc<Partida>('jugar', { p_dia: dia }),
   completar: (dia: number) => rpc<Recompensa>('completar', { p_dia: dia }),
   recompensa: (dia: number) => rpc<Recompensa>('recompensa', { p_dia: dia }),
