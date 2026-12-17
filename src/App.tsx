@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, configurado, mensaje, mini, sb, tabla, urlsFotos, type Calendario, type DiaVista, type Oferta, type Perfil } from './api';
 import { Caja } from './Caja';
-import { Aviso, Cielo, falta, fechaLarga, Fiesta, laJugadora, useAviso } from './comun';
+import { Aviso, Cielo, falta, fechaLarga, Fiesta, laJugadora, useAviso, proximos, seAbren } from './comun';
 import { ElegirCupon, Dia } from './Dia';
 import { Icono, Sprite } from './iconos';
 
@@ -94,9 +94,9 @@ function Inicio() {
   }, [cargar]);
 
   const ahora = Date.now() + desfase;
-  const proximo = cal?.dias.find((d) => !d.abierto && Date.parse(d.abre) > ahora);
+  const proximo = cal ? proximos(cal.dias, ahora) : null;
   // A medianoche de Lima el cajón nuevo se abre solo, sin recargar la página.
-  const abre = proximo ? Date.parse(proximo.abre) : 0;
+  const abre = proximo?.abre ?? 0;
   useEffect(() => {
     if (!abre) return;
     const ms = abre - (Date.now() + desfase) + 1500;
@@ -127,7 +127,7 @@ function Inicio() {
     if (d.completado || (d.abierto && cal.perfil.permisos.jugar) || admin) return abrirDia(d.dia);
     setTiembla(d.dia);
     setTimeout(() => setTiembla(null), 500);
-    const ms = Date.parse(d.abre) - ahora;
+    const ms = d.abre ? Date.parse(d.abre) - ahora : 0;
     aviso(d.abierto ? 'Por ahora los juegos están en pausa.' : ms > 0 ? `El cajón ${d.dia} se abre en ${falta(ms)}.` : `${ajustes.de} todavía guarda este cajón.`);
   };
   const [primera, ...resto] = ajustes.titulo.trim().split(/\s+(?=\S+$)/);
@@ -141,7 +141,7 @@ function Inicio() {
         <div className="sesion"><span>{cal.perfil.nombre}</span><button onClick={() => void api.salir()}>Salir</button></div>
         <h1>{primera} {resto.length > 0 && <em>{resto.join(' ')}</em>}</h1>
         <p>{ajustes.subtitulo}</p>
-        <p className="datos"><span>{ganados} de {extra ? 31 : 25} recuerdos</span>{proximo && <span>El cajón {proximo.dia} se abre en {falta(abre - ahora)}</span>}</p>
+        <p className="datos"><span>{ganados} de {extra ? 31 : 25} recuerdos</span>{proximo && <span>{seAbren(proximo.dias)} en {falta(abre - ahora)}</span>}</p>
         {deHoy && <button className="btn de-hoy" onClick={() => tocar(deHoy)}>Abrir el cajón de hoy</button>}
         <nav aria-label="Secciones">{PESTANAS.filter((x) => x[3]).map(([k, l, ic]) => <button key={k} aria-current={vista === k ? 'page' : undefined} onClick={() => { setVista(k); window.scrollTo({ top: 0 }); }}><Icono id={ic} /><span>{l}</span></button>)}</nav>
       </header>

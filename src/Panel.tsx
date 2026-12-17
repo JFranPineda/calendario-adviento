@@ -26,6 +26,7 @@ function useTabla<T>(nombre: string, orden: string) {
   return [filas, recargar] as const;
 }
 const Campo_ = ({ l, ayuda, children }: { l: string; ayuda?: string; children: ReactNode }) => <label className="campo"><span>{l}</span>{children}{ayuda && <small>{ayuda}</small>}</label>;
+const limaHoy = () => new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
 const Cargando = () => <p className="tenue">Cargando…</p>;
 
 function CampoJuego({ c, v, cambio }: { c: Campo; v: unknown; cambio: (v: unknown) => void }) {
@@ -46,6 +47,8 @@ function Dias({ probar, cambio }: { probar: (n: number) => void; cambio: () => v
   useEffect(() => { const f = (dias ?? []).flatMap((d) => (d.foto ? [mini(d.foto)] : [])); if (f.length) urlsFotos(f).then(setUrls, () => {}); }, [dias]);
   if (!dias || !b) return <Cargando />;
   const cancion = partirCancion(b.cancion_titulo);
+  const apertura = b.estado === 'auto' && b.abre_el ? 'fecha' : b.estado;
+  const abrirCon = (v: string) => setB({ ...b, estado: v === 'fecha' ? 'auto' : (v as DiaAdmin['estado']), ...(v === 'fecha' ? { abre_el: limaHoy() } : b.abre_el ? { abre_el: null } : {}) });
   const j = juego(b.juego), sucio = JSON.stringify(b) !== JSON.stringify(original);
   const repetido = dias.filter((d) => d.juego === b.juego && d.dia !== b.dia).map((d) => d.dia);
   const salvar = () => guardar(async () => { const { dia, ...r } = b; await ok(sb.from('dias').update(r).eq('dia', dia)); await recargar(); cambio(); }, `Día ${b.dia} guardado`);
@@ -60,7 +63,9 @@ function Dias({ probar, cambio }: { probar: (n: number) => void; cambio: () => v
           <div>
             <Campo_ l="Juego" ayuda={repetido.length ? `Este juego también está en el día ${repetido.join(', ')}.` : undefined}><select value={b.juego} onChange={(e) => setB({ ...b, juego: e.target.value, config: {} })}>{JUEGOS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo_>
             {j.campos.map((c) => <CampoJuego key={j.id + c.k} c={c} v={b.config[c.k]} cambio={(v) => setB({ ...b, config: { ...b.config, [c.k]: v } })} />)}
-            <Campo_ l="Apertura"><select value={b.estado} onChange={(e) => setB({ ...b, estado: e.target.value as DiaAdmin['estado'] })}><option value="auto">Automática, según la fecha</option><option value="abierto">Abierto desde ya</option><option value="cerrado">Cerrado hasta que yo lo cambie</option></select></Campo_>
+            <Campo_ l="Apertura"><select value={apertura} onChange={(e) => abrirCon(e.target.value)}><option value="auto">Automática, según la fecha</option><option value="fecha">En la fecha que yo elija</option><option value="abierto">Abierto desde ya</option><option value="cerrado">Cerrado hasta que yo lo cambie</option></select></Campo_>
+            {apertura === 'fecha' && <Campo_ l="Se abre el" ayuda="A medianoche, hora de Lima. Valia ve la cuenta regresiva."><input type="date" required value={b.abre_el ?? ''} onChange={(e) => e.target.value && setB({ ...b, abre_el: e.target.value })} /></Campo_>}
+            {apertura === 'cerrado' && <p className="tenue">No se abrirá solo, aunque llegue su fecha.</p>}
           </div>
           <div>
             {url ? <div className="encuadre"><img className="previa" src={url} alt="" /><div><span className="recorte"><img src={url} alt="" style={{ objectPosition: `50% ${b.foco}%` }} /></span><Campo_ l="Encuadre en el cajón" ayuda="Mueve hasta que se vean bien las caras."><input type="range" min={0} max={100} value={b.foco} onChange={(e) => setB({ ...b, foco: Number(e.target.value) })} /></Campo_></div></div> : <p className="tenue">Sin foto. Asígnala en la pestaña Fotos.</p>}

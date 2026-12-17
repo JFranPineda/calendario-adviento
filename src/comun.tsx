@@ -10,6 +10,19 @@ export const laJugadora = <T extends { usuario: string; rol: string }>(l: T[]) =
 /** Número del cupón según su día: no depende de cuántos se hayan sorteado antes. */
 export const folio = (o: { dia: number }, a: { anio: number }) => `N° ${a.anio}-12${String(o.dia).padStart(2, '0')}`;
 
+/** Los cajones que se abrirán a continuación, todos los de ese mismo momento. */
+export function proximos(dias: { dia: number; abre: string | null; abierto: boolean }[], ahora: number) {
+  const l = dias.flatMap((d) => { const t = d.abierto || !d.abre ? 0 : Date.parse(d.abre); return t > ahora ? [{ dia: d.dia, t }] : []; });
+  if (!l.length) return null;
+  const abre = Math.min(...l.map((d) => d.t));
+  return { dias: l.filter((d) => d.t === abre).map((d) => d.dia), abre };
+}
+export function seAbren(n: number[]) {
+  if (n.length === 1) return `El cajón ${n[0]} se abre`;
+  const ultimo = n[n.length - 1], seguidos = n.length > 2 && ultimo - n[0] === n.length - 1;
+  return `Los cajones ${seguidos ? `${n[0]} al ${ultimo}` : `${n.slice(0, -1).join(', ')} y ${ultimo}`} se abren`;
+}
+
 export function falta(ms: number) {
   const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`;

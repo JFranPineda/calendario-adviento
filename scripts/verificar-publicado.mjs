@@ -31,9 +31,11 @@ await prueba('entra con su nombre', async () => { const { data: email, error } =
 const { data: perfiles } = await j.from('perfiles').select('*'), v = perfiles?.find((p) => p.usuario === 'valia');
 await prueba('cuentas y permisos', () => (v?.rol === 'jugadora' && v.activo && Object.values(v.permisos).every(Boolean) && perfiles.filter((p) => p.rol === 'admin').map((p) => p.usuario).join() === 'jesus') || JSON.stringify(perfiles));
 const { data: cal } = await j.rpc('calendario', { p_usuario: v?.id });
-const lima = new Date(Date.now() - 5 * 3600_000), hoy = lima.getUTCMonth() === 11 ? lima.getUTCDate() : lima.getUTCMonth() < 11 ? 0 : 31;
+const lima = new Date(Date.now() - 5 * 3600_000), fechaLima = lima.toISOString().slice(0, 10), hoy = lima.getUTCMonth() === 11 ? lima.getUTCDate() : lima.getUTCMonth() < 11 ? 0 : 31;
 const { data: dias } = await j.from('dias').select('*').order('dia'), aMano = (e) => dias.filter((d) => d.estado === e).map((d) => d.dia);
-await prueba(`Valia ve abiertos los días 1 al ${Math.min(hoy, 25)}, salvo los que Jesus cambió a mano`, () => { const a = cal.dias.filter((d) => d.abierto && d.dia <= 25).map((d) => d.dia); return a.join() === dias.filter((d) => d.dia <= 25 && d.estado !== 'cerrado' && (d.dia <= hoy || d.estado === 'abierto')).map((d) => d.dia).join() || a.join(); });
+await prueba('Valia ve abiertos exactamente los días que tocan', () => { const a = cal.dias.filter((d) => d.abierto && d.dia <= 25).map((d) => d.dia); return a.join() === dias.filter((d) => d.dia <= 25 && d.estado !== 'cerrado' && (d.estado === 'abierto' || (d.abre_el ? d.abre_el <= fechaLima : d.dia <= hoy))).map((d) => d.dia).join() || a.join(); });
+const especiales = Map.groupBy(dias.filter((d) => d.estado === 'auto' && d.abre_el), (d) => d.abre_el);
+for (const [f, l] of [...especiales].sort()) console.log(`       fecha elegida por Jesus, ${f}: ${l.map((d) => d.dia).join(', ')}`);
 if (aMano('cerrado').length) console.log('  OJO  cerrados a mano, no se abrirán solos en su fecha:', aMano('cerrado').join(', '));
 if (aMano('abierto').length) console.log('  OJO  abiertos a mano, sin esperar su fecha:', aMano('abierto').join(', '));
 await prueba('la sorpresa sigue oculta hasta ganar el 25', () => cal.extra === cal.dias.some((d) => d.dia === 25 && d.completado) && cal.dias.length === (cal.extra ? 31 : 25));

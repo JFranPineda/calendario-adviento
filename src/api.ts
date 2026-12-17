@@ -8,14 +8,14 @@ export const sb = createClient(URL_ || 'http://localhost', KEY || 'sin-configura
 export type Permiso = 'calendario' | 'jugar' | 'fotos' | 'cupones';
 export type Perfil = { id: string; usuario: string; nombre: string; rol: 'admin' | 'jugadora'; activo: boolean; permisos: Record<Permiso, boolean> };
 export type Ajustes = { id: number; titulo: string; subtitulo: string; titulo_extra: string; texto_extra: string; de: string; para: string; whatsapp: string; anio: number };
-export type DiaVista = { dia: number; fecha: string; abre: string; hoy: boolean; cupon: boolean; abierto: boolean; completado: boolean; foto: string | null; foco: number; foto_titulo: string | null };
+export type DiaVista = { dia: number; fecha: string; /** Vacío si Jesus lo cerró a mano. */ abre: string | null; hoy: boolean; cupon: boolean; abierto: boolean; completado: boolean; foto: string | null; foco: number; foto_titulo: string | null };
 export type Calendario = { ahora: string; perfil: Perfil; ajustes: Ajustes; extra: boolean; dias: DiaVista[] };
 export type Pregunta = { id: number; tema: string; texto: string; opciones: string[]; correcta: number; explicacion: string; activa: boolean };
 export type Cupon = { id: number; emoji: string; titulo: string; detalle: string; activo: boolean };
 export type Oferta = { folio: number; usuario: string; dia: number; opciones: Omit<Cupon, 'activo'>[]; elegido: number | null; elegido_en: string | null; canjeado_en: string | null };
 export type Partida = { dia: number; juego: string; config: Record<string, unknown>; cancion_titulo: string; cancion_url: string; preguntas: Pregunta[] };
 export type Recompensa = { dia: number; foto: string | null; foto_titulo: string; foto_mensaje: string; cancion_titulo: string; cancion_url: string; oferta: Oferta | null };
-export type DiaAdmin = { dia: number; juego: string; config: Record<string, unknown>; estado: 'auto' | 'abierto' | 'cerrado'; foto: string | null; foco: number; foto_titulo: string; foto_mensaje: string; cancion_titulo: string; cancion_url: string };
+export type DiaAdmin = { dia: number; juego: string; config: Record<string, unknown>; estado: 'auto' | 'abierto' | 'cerrado'; abre_el?: string | null; foto: string | null; foco: number; foto_titulo: string; foto_mensaje: string; cancion_titulo: string; cancion_url: string };
 
 export class Fallo extends Error {}
 const TRADUCCION: [RegExp, string][] = [

@@ -52,6 +52,8 @@ create table if not exists public.dias (
   cancion_titulo text not null default '',
   cancion_url    text not null default ''
 );
+-- Fecha de apertura elegida por Jesus. Vacía: el día que le toca.
+alter table public.dias add column if not exists abre_el date;
 
 create table if not exists public.preguntas (
   id          bigint generated always as identity primary key,
@@ -134,6 +136,12 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.progreso where usuario = p_usuario and dia = 25);
 $$;
 
+-- Desde cuándo se abre un día automático.
+create or replace function privado.fecha_apertura(p_dia int) returns date
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select abre_el from public.dias where dia = p_dia), privado.fecha(p_dia));
+$$;
+
 -- Regla única de apertura: la fecha la pone el servidor, en hora de Lima.
 create or replace function privado.dia_abierto(p_dia int, p_usuario uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -141,7 +149,7 @@ language sql stable security definer set search_path = '' as $$
     when d.estado = 'cerrado' then false
     when d.dia > 25 and not privado.tiene_extra(p_usuario) then false
     when d.estado = 'abierto' then true
-    else privado.hoy() >= privado.fecha(d.dia)
+    else privado.hoy() >= privado.fecha_apertura(d.dia)
   end
   from public.dias d where d.dia = p_dia;
 $$;
@@ -253,7 +261,7 @@ begin
       select jsonb_agg(jsonb_build_object(
         'dia', d.dia,
         'fecha', privado.fecha(d.dia),
-        'abre', (privado.fecha(d.dia)::timestamp at time zone 'America/Lima'),
+        'abre', case when d.estado <> 'cerrado' then privado.fecha_apertura(d.dia)::timestamp at time zone 'America/Lima' end,
         'hoy', privado.fecha(d.dia) = privado.hoy(),
         'cupon', privado.trae_cupon(d.dia),
         'abierto', v_todo or privado.dia_abierto(d.dia, v_quien),

@@ -25,7 +25,7 @@ const setup = readFileSync(new URL('../supabase/setup.sql', import.meta.url), 'u
 sql(setup);
 sql(setup); // repetible
 for (const [u, c] of Object.entries(CLAVES)) sql(`update auth.users set encrypted_password = extensions.crypt('${c}', extensions.gen_salt('bf')) where email = '${u}@calendario.invalid'`);
-sql('truncate public.progreso, public.ofertas, privado.intentos; update public.dias set estado = $$auto$$;');
+sql('truncate public.progreso, public.ofertas, privado.intentos; update public.dias set estado = $$auto$$, abre_el = null;');
 
 let bien = 0, mal = 0;
 const prueba = (n, c, extra = '') => { c ? bien++ : mal++; console.log(c ? '  ok ' : 'FALLA', n, c ? '' : extra); };
@@ -140,6 +140,30 @@ await j.rpc('admin_cambiar_clave', { p_usuario: idV, p_clave: 'nueva-clave-9' })
 prueba('clave nueva entra, vieja no', !(await entrar('valia', 'nueva-clave-9')).error && !!(await entrar('valia')).error);
 await j.rpc('admin_cambiar_clave', { p_usuario: idV, p_clave: CLAVE_VALIA });
 prueba('preguntas: 7, trivia las recibe', (await v.rpc('jugar', { p_dia: 2 })).data.preguntas.length === 7);
+
+// fecha de apertura elegida por Jesus
+sql('truncate public.progreso, public.ofertas');
+const abiertos = async () => (await v.rpc('calendario')).data.dias.filter((x) => x.abierto).map((x) => x.dia).join(), hasta = (n) => Array.from({ length: n }, (_, i) => i + 1).join();
+const abre = async (n) => (await v.rpc('calendario')).data.dias.find((x) => x.dia === n).abre;
+fijarHoy('2026-12-16');
+await j.from('dias').update({ estado: 'cerrado' }).gte('dia', 7).lte('dia', 18);
+prueba('un día cerrado a mano no promete fecha', (await abre(17)) === null, await abre(17));
+prueba('uno automático anuncia su medianoche de Lima', Date.parse(await abre(19)) === Date.parse('2026-12-19T05:00:00Z'), await abre(19));
+const e1 = (await j.from('dias').update({ estado: 'auto', abre_el: '2026-12-17' }).gte('dia', 7).lte('dia', 13)).error, e2 = (await j.from('dias').update({ estado: 'auto', abre_el: '2026-12-18' }).gte('dia', 14).lte('dia', 18)).error;
+prueba('Jesus pone fechas especiales', !e1 && !e2, e1?.message);
+prueba('16 dic: solo 1 al 6', (await abiertos()) === hasta(6) && !!(await v.rpc('jugar', { p_dia: 7 })).error, await abiertos());
+prueba('la cuenta regresiva usa la fecha especial', Date.parse(await abre(7)) === Date.parse('2026-12-17T05:00:00Z') && Date.parse(await abre(14)) === Date.parse('2026-12-18T05:00:00Z'));
+fijarHoy('2026-12-17');
+prueba('17 dic: se abre hasta el 13 y el 17 espera', (await abiertos()) === hasta(13) && !!(await v.rpc('jugar', { p_dia: 17 })).error && !(await v.rpc('jugar', { p_dia: 7 })).error, await abiertos());
+fijarHoy('2026-12-18');
+prueba('18 dic: se abre hasta el 18', (await abiertos()) === hasta(18), await abiertos());
+fijarHoy('2026-12-19');
+prueba('19 dic: vuelve a uno por día', (await abiertos()) === hasta(19), await abiertos());
+await j.from('dias').update({ abre_el: '2026-12-10' }).eq('dia', 28);
+prueba('una fecha especial no adelanta la sorpresa', (await v.rpc('calendario')).data.dias.length === 25 && !!(await v.rpc('jugar', { p_dia: 28 })).error);
+await v.from('dias').update({ abre_el: '2026-12-01' }).eq('dia', 25);
+prueba('Valia no puede cambiar fechas', sql('select abre_el is null from public.dias where dia = 25') === 't');
+await j.from('dias').update({ abre_el: null }).gte('dia', 1);
 
 // cuenta demo: copia de Valia con progreso propio
 fijarHoy('2026-12-16');
