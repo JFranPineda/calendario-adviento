@@ -15,3 +15,5 @@ it('no hay correos personales ni claves secretas', () => {
   }
 });
 it('los nombres de las fotos no se filtran', () => expect(texto.filter(([f, t]) => !f.startsWith('pruebas/') && /Valia_|CasaEntreNous|Culebrillas|Yanahuara/.test(t)).map(([f]) => f)).toEqual([]));
+it('la portada del repositorio no cuenta la sorpresa', () => expect(readFileSync('README.md', 'utf8')).not.toMatch(/sorpresa|\b(26|27|28|29|30|31)\b|\b4, 11\b|completar el 25/i));
+it('tiene aviso de derechos reservados', () => expect(readFileSync('LICENSE', 'utf8')).toMatch(/Todos los derechos reservados/));

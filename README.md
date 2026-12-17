@@ -1,18 +1,16 @@
 # Calendario de adviento
 
-Calendario web con un juego distinto por día, del 1 al 25 de diciembre, y una sorpresa al completar el 25.
+Calendario web con un juego distinto por día.
 React + Vite en GitHub Pages. Cuentas, progreso, cupones y fotos en Supabase (plan gratuito).
 
 **Este repositorio es público. Las fotos no están aquí ni deben estarlo:** `fotos-top/`, `expected-design/` y `privado/` están en `.gitignore`.
 
 ## Cómo funciona
 
-- Cada cajón se abre a medianoche de Lima. La fecha la decide el servidor: cambiar el reloj del equipo no abre nada.
-- Cada cajón se abre en su fecha, a medianoche de Lima. En Panel > Días y juegos > Apertura se puede elegir otra fecha, abrirlo ya o cerrarlo a mano.
+- Cada cajón se abre en su fecha, a medianoche de Lima. La decide el servidor: cambiar el reloj del equipo no abre nada. En Panel > Días y juegos > Apertura se puede elegir otra fecha, abrirlo ya o cerrarlo a mano.
 - Al ganar aparece la foto del día. La base solo entrega una foto a quien ganó ese día.
 - Cada día tiene su canción: tema, artista y un tocadiscos que la reproduce desde YouTube sin salir de la página. Sigue sonando al pasar del juego a la foto.
-- Los días 4, 11, 18, 25 y 31, encima de la foto, salen tres cupones al azar y se elige uno solo.
-- Al completar el 25 aparecen los cajones del 26 al 31, cada uno con su fecha.
+- Algunos cajones traen una estrella.
 - `jesus` administra todo desde la pestaña Panel. `valia` ve, juega y canjea según los permisos que tenga activos.
 
 ## Instalación
@@ -82,7 +80,7 @@ npm run probar                       # crea las cuentas locales y prueba permiso
 npm run dev
 
 npm test                             # reglas de los juegos y privacidad del repositorio
-npm run probar:juegos                # gana los 31 juegos en un navegador (app en el puerto 5199)
+npm run probar:juegos                # gana todos los juegos en un navegador (app en el puerto 5199)
 MOTOR=iphone13 npm run probar:juegos # lo mismo con el motor de Safari; también plus y mini
 ```
 
@@ -91,3 +89,7 @@ MOTOR=iphone13 npm run probar:juegos # lo mismo con el motor de Safari; también
 Los juegos están en `src/juegos/`. Para agregar uno se registra en `src/juegos/index.ts` y queda disponible en el panel.
 
 Ilustraciones propias. Proyecto personal sin relación con Carolina Herrera.
+
+## Derechos
+
+Todos los derechos reservados. No se permite copiar, modificar ni usar este proyecto sin permiso del autor: ver [LICENSE](LICENSE).
