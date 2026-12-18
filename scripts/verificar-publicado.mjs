@@ -1,6 +1,7 @@
 // Revisa la página publicada y la base real. Solo lee: no juega, no borra y no cambia nada.
 //   CLAVE_JESUS=... node --env-file=.env.produccion scripts/verificar-publicado.mjs https://usuario.github.io/calendario-adviento/
 import { createClient } from '@supabase/supabase-js';
+import { DIAS_CON_CUPON, nombrarDias } from '../src/fechas.ts';
 
 const pagina = process.argv[2], { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key, CLAVE_JESUS: clave } = process.env;
 let mal = 0;
@@ -39,7 +40,7 @@ for (const [f, l] of [...especiales].sort()) console.log(`       fecha elegida p
 if (aMano('cerrado').length) console.log('  OJO  cerrados a mano, no se abrirán solos en su fecha:', aMano('cerrado').join(', '));
 if (aMano('abierto').length) console.log('  OJO  abiertos a mano, sin esperar su fecha:', aMano('abierto').join(', '));
 await prueba('la sorpresa sigue oculta hasta ganar el 25', () => cal.extra === cal.dias.some((d) => d.dia === 25 && d.completado) && cal.dias.length === (cal.extra ? 31 : 25));
-await prueba('traen cupón los días 4, 11, 18, 25 y 31', async () => { const dias = (await j.rpc('calendario')).data.dias.filter((d) => d.cupon).map((d) => d.dia).join(); return dias === '4,11,18,25,31' || `la base responde: ${dias || 'falta ejecutar el SQL de cupones'}`; });
+await prueba(`traen cupón los días ${nombrarDias(DIAS_CON_CUPON)}`, async () => { const dias = (await j.rpc('calendario')).data.dias.filter((d) => d.cupon).map((d) => d.dia).join(); return dias === DIAS_CON_CUPON.join() || `la base responde: ${dias || 'falta ejecutar el SQL de cupones'}`; });
 await prueba('31 juegos distintos', () => (dias?.length === 31 && new Set(dias.map((d) => d.juego)).size === 31) || 'revisar Días y juegos');
 await prueba('31 fotos distintas, con título', () => { const f = dias.map((d) => d.foto).filter(Boolean); return (f.length === 31 && new Set(f).size === 31 && dias.every((d) => d.foto_titulo)) || `${f.length} fotos`; });
 await prueba('31 canciones con tema, artista y enlace propio de YouTube', async () => { const ids = dias.map((d) => d.cancion_url.match(/[?&]v=([\w-]{11})/)?.[1]); const falta = dias.filter((d, i) => !ids[i] || d.cancion_titulo.split(' · ').filter((x) => x.trim()).length !== 2).map((d) => d.dia); if (falta.length) return 'revisar días ' + falta.join(', '); if (new Set(ids).size !== 31) return 'hay enlaces repetidos'; for (const [i, id] of ids.entries()) { const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`); if (!r.ok) return `día ${i + 1}: YouTube ya no la tiene (HTTP ${r.status})`; } return true; });

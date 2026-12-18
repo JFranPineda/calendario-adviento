@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, mensaje, mini, ok, sb, subirFoto, tabla, urlsFotos, type Ajustes, type Cupon, type DiaAdmin, type Oferta, type Perfil, type Permiso, type Pregunta } from './api';
 import { idYoutube, partirCancion, unirCancion } from './cancion';
 import { laJugadora, useAviso } from './comun';
+import { DIAS_CON_CUPON, nombrarDias } from './fechas';
 import { JUEGOS, juego } from './juegos';
 import type { Campo } from './juegos/base';
 
@@ -199,7 +200,7 @@ function Cupones() {
   return (
     <div>
       <div className="fila-btn izq"><button className="btn" onClick={() => setEd('nuevo')}>Nuevo cupón</button></div>
-      <p className="tenue">Los días 4, 11, 18, 25 y 31 salen 3 al azar de los {activos} activos y Valia se queda con uno. {activos < 3 && 'Activa al menos 3 para que salgan completos. '}Los que ya ganó no cambian si editas o borras aquí.</p>
+      <p className="tenue">Los días {nombrarDias(DIAS_CON_CUPON)} salen 3 al azar de los {activos} activos y Valia se queda con uno. {activos < 3 && 'Activa al menos 3 para que salgan completos. '}Los que ya ganó no cambian si editas o borras aquí.</p>
       {ed === 'nuevo' && <EditorCupon c={{}} listo={listo} cancelar={() => setEd(null)} />}
       <ul className="p-lista">{l.map((c) => ed === c.id ? <li key={c.id}><EditorCupon c={c} listo={listo} cancelar={() => setEd(null)} /></li> : (
         <li key={c.id} className={'fila ' + (c.activo ? '' : 'apagada')}>
