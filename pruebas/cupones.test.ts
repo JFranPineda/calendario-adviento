@@ -7,14 +7,14 @@ const lee = (f: string) => readFileSync(f, 'utf8');
 it('ningún texto dice que los cupones son de los viernes: el 31 cae jueves', () => { for (const f of ['src/App.tsx', 'src/Dia.tsx', 'src/Panel.tsx', 'src/Caja.tsx', 'README.md']) expect(lee(f), f).not.toMatch(/viernes/i); });
 it('lo que ve Valia no menciona que hay cupón el 31', () => { for (const f of ['src/App.tsx', 'src/Dia.tsx', 'src/Caja.tsx']) expect(lee(f), f).not.toMatch(/25 y 31|día 31/i); });
 
-// Cupones: los viernes, el 31, el 14 y el 16 y, desde la semana del 21, también lunes y martes.
-const semana = (d: number) => new Date(Date.UTC(2026, 11, d)).getUTCDay(); // 1 lunes, 2 martes, 5 viernes
+// Cupones: todos los viernes, el 31 y, desde el 14, lunes y miércoles.
+const semana = (d: number) => new Date(Date.UTC(2026, 11, d)).getUTCDay(); // 1 lunes, 3 miércoles, 5 viernes
 it('todos los viernes traen cupón', () => { for (let d = 1; d <= 31; d++) if (semana(d) === 5) expect(DIAS_CON_CUPON, `día ${d}`).toContain(d); });
-it('lunes y martes traen cupón desde el 21; antes, solo el lunes 14', () => { for (let d = 1; d <= 31; d++) if ([1, 2].includes(semana(d))) expect(DIAS_CON_CUPON.includes(d), `día ${d}`).toBe(d >= 21 || d === 14); });
-it('el miércoles 16 también trae, y ningún otro día de semana suelto', () => { for (let d = 1; d <= 31; d++) if ([0, 3, 4, 6].includes(semana(d))) expect(DIAS_CON_CUPON.includes(d), `día ${d}`).toBe(d === 16 || d === 31); });
-it('el 31 sigue trayendo cupón y nada más se agrega', () => expect(DIAS_CON_CUPON).toEqual([4, 11, 14, 16, 18, 21, 22, 25, 28, 29, 31]));
+it('lunes y miércoles traen cupón desde el 14, no antes', () => { for (let d = 1; d <= 31; d++) if ([1, 3].includes(semana(d))) expect(DIAS_CON_CUPON.includes(d), `día ${d}`).toBe(d >= 14); });
+it('los martes nunca; los jueves solo el 31; sábados y domingos nunca', () => { for (let d = 1; d <= 31; d++) if ([0, 2, 4, 6].includes(semana(d))) expect(DIAS_CON_CUPON.includes(d), `día ${d}`).toBe(d === 31); });
+it('la lista completa', () => expect(DIAS_CON_CUPON).toEqual([4, 11, 14, 16, 18, 21, 23, 25, 28, 30, 31]));
 it('la base usa exactamente las mismas fechas', () => expect(lee('supabase/setup.sql').match(/select p_dia in \(([^)]*)\)/)?.[1]).toBe(DIAS_CON_CUPON.join(', ')));
-it('el panel las nombra bien', () => { expect(nombrarDias(DIAS_CON_CUPON)).toBe('4, 11, 14, 16, 18, 21, 22, 25, 28, 29 y 31'); expect(lee('src/Panel.tsx')).not.toMatch(/Los días 4, 11/); });
+it('el panel las nombra bien', () => { expect(nombrarDias(DIAS_CON_CUPON)).toBe('4, 11, 14, 16, 18, 21, 23, 25, 28, 30 y 31'); expect(lee('src/Panel.tsx')).not.toMatch(/Los días 4, 11/); });
 
 // Fotos que Jesus pidió no tocar.
 const plan = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [String(i + 1), [`f${i + 1}.jpeg`, 'x']]));
