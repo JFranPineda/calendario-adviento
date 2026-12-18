@@ -44,7 +44,7 @@ let cal = (await v.rpc('calendario')).data;
 prueba('16 dic: ve 25 días', cal.dias.length === 25);
 prueba('16 dic: abiertos exactamente 1 al 16', cal.dias.filter((d) => d.abierto).map((d) => d.dia).join() === Array.from({ length: 16 }, (_, i) => i + 1).join());
 const conCupon = (c) => c.dias.filter((d) => d.cupon).map((d) => d.dia).join();
-prueba('traen cupón 4, 11, 18, 21, 22 y 25; los de la sorpresa no se adelantan', conCupon(cal) === '4,11,18,21,22,25', conCupon(cal));
+prueba('traen cupón 4, 11, 14, 16, 18, 21, 22 y 25; los de la sorpresa no se adelantan', conCupon(cal) === '4,11,14,16,18,21,22,25', conCupon(cal));
 prueba('calendario no filtra juego ni foto de días sin ganar', !JSON.stringify(cal.dias).includes('juego') && cal.dias.every((d) => !d.foto));
 prueba('día 17 no se puede abrir', /cerrado/.test((await v.rpc('jugar', { p_dia: 17 })).error?.message));
 prueba('día 17 no se puede completar', !!(await v.rpc('completar', { p_dia: 17 })).error);
@@ -109,7 +109,8 @@ prueba('al activar más, se completa a 3', distintos((await v.rpc('recompensa', 
 fijarHoy('2026-12-22');
 prueba('lunes 21 da 3 cupones', distintos((await v.rpc('completar', { p_dia: 21 })).data.oferta, 3));
 prueba('martes 22 da 3 cupones', distintos((await v.rpc('completar', { p_dia: 22 })).data.oferta, 3));
-prueba('los lunes y martes anteriores no dan cupón', (await Promise.all([1, 7, 8, 14, 15].map(async (d) => (await v.rpc('completar', { p_dia: d })).data.oferta))).every((o) => o === null));
+prueba('lunes 14 y miércoles 16 dan 3 cupones', distintos((await v.rpc('completar', { p_dia: 14 })).data.oferta, 3) && distintos((await v.rpc('completar', { p_dia: 16 })).data.oferta, 3));
+prueba('los demás lunes y martes anteriores, y el 15, no dan cupón', (await Promise.all([1, 7, 8, 15].map(async (d) => (await v.rpc('completar', { p_dia: d })).data.oferta))).every((o) => o === null));
 prueba('domingo 20 no da cupón', (await v.rpc('completar', { p_dia: 20 })).data.oferta === null);
 
 // sorpresa del 25
@@ -120,7 +121,7 @@ cal = (await v.rpc('calendario')).data;
 prueba('al ganar el 25 aparecen hasta el 31', cal.extra && cal.dias.length === 31);
 prueba('pero 26 a 31 siguen cerrados el 25', cal.dias.filter((d) => d.dia > 25).every((d) => !d.abierto));
 fijarHoy('2026-12-26');
-prueba('con la sorpresa abierta también traen 28, 29 y 31', conCupon(cal) === '4,11,18,21,22,25,28,29,31', conCupon(cal));
+prueba('con la sorpresa abierta también traen 28, 29 y 31', conCupon(cal) === '4,11,14,16,18,21,22,25,28,29,31', conCupon(cal));
 prueba('26 dic abre el 26 y no el 27', !(await v.rpc('jugar', { p_dia: 26 })).error && !!(await v.rpc('jugar', { p_dia: 27 })).error);
 
 prueba('día 25 da 3 cupones', distintos((await v.rpc('recompensa', { p_dia: 25 })).data.oferta, 3));
@@ -131,7 +132,7 @@ prueba('día 27 no da cupón', (await v.rpc('completar', { p_dia: 27 })).data.of
 fijarHoy('2026-12-31');
 prueba('día 31 da 3 cupones y se elige uno', distintos((await v.rpc('completar', { p_dia: 31 })).data.oferta, 3) && (await v.rpc('elegir_cupon', { p_dia: 31, p_opcion: 0 })).data?.elegido === 0 && !!(await v.rpc('elegir_cupon', { p_dia: 31, p_opcion: 1 })).error);
 sql('update public.ajustes set anio = 2027 where id = 1');
-prueba('son fechas fijas: en otro año siguen siendo las mismas', conCupon((await j.rpc('calendario')).data) === '4,11,18,21,22,25,28,29,31');
+prueba('son fechas fijas: en otro año siguen siendo las mismas', conCupon((await j.rpc('calendario')).data) === '4,11,14,16,18,21,22,25,28,29,31');
 sql('update public.ajustes set anio = 2026 where id = 1');
 fijarHoy('2026-12-26');
 

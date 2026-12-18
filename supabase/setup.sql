@@ -124,12 +124,12 @@ language sql stable security definer set search_path = '' as $$
   select make_date((select anio from public.ajustes where id = 1), 12, p_dia);
 $$;
 
--- Fechas con cupón, elegidas por Jesus: viernes, el 31 y, desde el 21, lunes y martes.
+-- Fechas con cupón, elegidas por Jesus: viernes, el 14, el 16, el 31 y, desde el 21, lunes y martes.
 -- Los días después del 25 solo se ven al ganarlo. La misma lista está en src/fechas.ts.
 drop function if exists privado.es_viernes(int);
 create or replace function privado.trae_cupon(p_dia int) returns boolean
 language sql immutable set search_path = '' as $$
-  select p_dia in (4, 11, 18, 21, 22, 25, 28, 29, 31);
+  select p_dia in (4, 11, 14, 16, 18, 21, 22, 25, 28, 29, 31);
 $$;
 
 create or replace function privado.tiene_extra(p_usuario uuid) returns boolean
